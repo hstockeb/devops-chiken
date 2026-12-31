@@ -110,7 +110,7 @@ function drFin(){const r=$('card').firstElementChild.getBoundingClientRect(),sid
 const ST=[
  {t:'¡Vas atrasado!',p:'Son las 6:15 y entras a la oficina a las 6:30. Frena en las rojas y en los lomos de toro, y derrapa en las curvas para ganar turbo.',b:'Manejar',mk:()=>drive(false),up:upDrive,dr:drDrive,ka:'Frenar',mu:'noche'},
  {t:'A cargar con frío',p:'Lleva las cajas a la camioneta. Salta el hielo y acércate al fuego antes de congelarte.',b:'Cargar',mk:carga,up:upCarga,dr:drCarga,ka:'Saltar',mu:'carga'},
- {t:'A subir el cerro',p:'Ciudad, campo y montaña mientras amanece. Hay que llegar antes de las 8:45. Cada choque bota una caja. Si el sol encandila, baja la visera.',b:'Subir',mk:()=>drive(true),up:upDrive,dr:drDrive,ka:null,mu:'ciudad'}];
+ {t:'A subir el cerro',p:'Valle, embalse, cuesta y un último tramo de tierra con cabras y camionetas. Llega antes de las 8:45. Cada choque bota una caja, y si el sol encandila, baja la visera.',b:'Subir',mk:()=>drive(true),up:upDrive,dr:drDrive,ka:null,mu:'ciudad'}];
 let viO=-1,obT='',sayT=0,ck=null,MP=null;
 function hud(o,p,al){$('hora').classList.toggle('al',!!al);if(o!==obT)$('obj').innerHTML=obT=o;$('bar').firstElementChild.style.width=clamp(p)*100+'%';const m=Math.floor(G.min),c=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if($('hora').textContent!==c)$('hora').textContent=c;if(viO!==G.vid){viO=G.vid;$('vid').innerHTML='<i></i>'.repeat(Math.max(0,G.vid));$('vid').setAttribute('aria-label','Vidas: '+G.vid)}}
 function say(s){$('say').textContent=s;$('say').hidden=false;sayT=2.2}
