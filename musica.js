@@ -7,6 +7,9 @@ const midi=s=>{const m=/^([a-g]#?)(\d)$/.exec(s);return N[m[1]]+12*(+m[2]+1)},hz
 const CH={'':[0,4,7],m:[0,3,7],m7:[0,3,7,10],M7:[0,4,7,11],'7':[0,4,7,10]};
 const acorde=s=>{const m=/^([A-G]#?)(.*)$/.exec(s);return{r:N[m[1].toLowerCase()],t:CH[m[2]]}};
 const TEMAS={
+intro:{n:'Se abre el telón',bpm:160,sw:.12,lead:'bronce',dob:'marimba',bajo:'salta',acomp:'corte',bat:'carrera',
+ ac:'A# A# D# F Gm Cm F F7 A# Gm D# F A# D# F A#',
+ mel:`f5.2 -.2 f5.1 -.1 a#5.2 d6.4 a#5.4|c6.2 a#5.2 g5.2 a#5.2 f5.6 -.2|g5.2 -.2 g5.1 -.1 a#5.2 d#6.4 g5.4|f5.2 a5.2 c6.2 a5.2 f5.4 -.4|d6.2 a#5.1 -.1 g5.2 d5.2 g5.4 a#5.4|c6.2 g5.1 -.1 d#5.2 g5.2 c6.6 -.2|a5.1 -.1 a5.1 -.1 c6.2 a5.2 f5.2 g5.2 a5.4|c6.2 d6.2 d#6.2 c6.2 f6.4 -.4|f6.6 d6.2 a#5.4 d6.4|g6.4 f6.2 d6.2 a#5.6 -.2|d#6.4 g6.2 d#6.2 a#5.4 g5.4|f6.2 d#6.2 c6.2 a5.2 c6.6 -.2|d6.3 d#6.1 f6.2 d6.2 a#5.4 f5.4|g5.2 a#5.2 d#6.2 g6.2 f6.4 d#6.4|c6.2 d6.2 d#6.2 f6.2 a5.4 c6.4|a#5.2 f5.2 d5.2 f5.2 a#5.4 -.4`},
 crear:{n:'Elige tu turno',bpm:112,sw:.16,lead:'marimba',dob:'flauta',bajo:'salta',acomp:'corte',bat:'suave',
  ac:'C Am F G C Am Dm G F G Em Am Dm G C G7',
  mel:`g5.2 e5.2 c5.2 e5.2 g5.3 a5.1 g5.4|e5.2 c5.2 a4.2 c5.2 e5.6 -.2|f5.2 a5.2 c6.2 a5.2 f5.3 g5.1 a5.4|g5.2 d5.2 b4.2 d5.2 g5.6 -.2|g5.2 e5.2 c5.2 e5.2 g5.3 a5.1 c6.4|b5.2 a5.2 e5.2 c5.2 a5.6 -.2|f5.3 e5.1 d5.2 f5.2 a5.3 g5.1 f5.4|g5.2 a5.2 b5.2 d6.2 g5.4 -.4|a5.4 c6.2 a5.2 f5.4 a5.4|b5.4 d6.2 b5.2 g5.4 b5.4|g5.4 b5.2 g5.2 e5.4 g5.4|a5.3 g5.1 e5.2 c5.2 a4.8|d5.2 f5.2 a5.2 f5.2 d5.2 e5.2 f5.4|g5.2 f5.2 d5.2 b4.2 g4.4 b4.4|c5.2 e5.2 g5.2 c6.2 e6.3 d6.1 c6.4|b5.2 g5.2 d5.2 f5.2 g5.4 -.4`},

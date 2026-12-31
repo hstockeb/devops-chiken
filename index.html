@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Turno al observatorio</title>
-<meta name="claude:search" content="Juego en español de pixel art estilo 16 bits, con pista en perspectiva como los karts retro. Creas un personaje (nombre, pelo, cuerpo, colores y sueldo mensual, que define la dificultad y las vidas), manejas atrasado a la oficina por una ruta con curvas cerradas, semáforos, baches, lomos de toro y asaltantes, cargas cajas con frío y subes en camioneta por ciudad, campo y montaña mientras amanece y el sol encandila, hasta el observatorio. Tiene monedas, turbo de café, mapa de etapas, trofeos y música original por etapa. Carreras arcade.">
+<meta name="claude:search" content="Juego en español de pixel art estilo 16 bits, con pista en perspectiva como los karts retro. Creas un personaje y eliges con qué compañero subir al turno (cuerpo, piel, pelo, barba, mirada, ropa, extras, nombre y sueldo mensual, que define la dificultad y las vidas), manejas atrasado a la oficina por una ruta con curvas cerradas, semáforos, baches, lomos de toro y asaltantes, cargas cajas con frío y subes en camioneta por ciudad, campo y montaña mientras amanece y el sol encandila, hasta el observatorio. Parte con una intro animada con telón. Tiene monedas, turbo de café, mapa de etapas, trofeos y música original por etapa. Carreras arcade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Pixelify+Sans:wght@700&family=Press+Start+2P&display=swap">
 <style>
@@ -21,8 +21,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 #b83f38}
 .alt{background:#46387a;font-weight:700;min-height:52px;padding:4px 20px 0;border-radius:12px}
 
-#make{position:fixed;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;background:var(--n2);padding:16px 16px 0;display:grid;gap:9px;touch-action:pan-y}
-#make h1{font:400 clamp(13px,4.3vw,17px)/1.5 'Press Start 2P',monospace;color:#ffe08a;text-shadow:2px 2px 0 #b83f38}
+.pan{position:fixed;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;background:var(--n2);padding:16px 16px 0;display:grid;gap:9px;touch-action:pan-y}
+.pan h1{font:400 clamp(13px,4.3vw,17px)/1.5 'Press Start 2P',monospace;color:#ffe08a;text-shadow:2px 2px 0 #b83f38}
 .row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:8px}
 .row>span{color:var(--dim);font-size:15px}
 .ops{display:flex;flex-wrap:wrap;gap:6px}
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #pay output{font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
 #pay small{font-size:14px;color:var(--dim)}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
-@media(min-width:760px),(orientation:landscape){#make{left:auto;top:0;width:min(400px,54%);max-height:none;align-content:center;align-content:safe center}}
+@media(min-width:760px),(orientation:landscape){.pan{left:auto;top:0;width:min(400px,54%);max-height:none;align-content:center;align-content:safe center}}
 
 #hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;pointer-events:none}
 #hud>*{background:rgba(28,21,56,.86);border-radius:10px}
@@ -67,10 +67,20 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 .go:focus-visible,.alt:focus-visible,.ops button:not(.sw):focus-visible{outline:0;box-shadow:inset 0 0 0 3px #fff!important}
 #obj{display:flex;gap:10px;white-space:nowrap}#obj b{margin-left:auto;color:#ffe08a}#obj b::before{content:"";display:inline-block;width:9px;height:11px;margin-right:5px;background:#ffc93d;border:2px solid #b8791e;vertical-align:-1px}
 #hora.al{color:#ff9ab0}#clock{display:grid;gap:3px;justify-items:center;line-height:1.1}#vid{display:flex;gap:2px;height:12px}#vid i{width:11px;height:10px;background:#ff6b85;clip-path:polygon(10% 0,40% 0,40% 20%,60% 20%,60% 0,90% 0,90% 20%,100% 20%,100% 50%,80% 50%,80% 70%,60% 70%,60% 100%,40% 100%,40% 70%,20% 70%,20% 50%,0 50%,0 20%,10% 20%)}
-#nombre{font:inherit;color:var(--ink);background:#41336f;border:0;height:44px;padding:3px 12px 0;width:100%;user-select:text;-webkit-user-select:text}#nombre:focus{outline:3px solid #fff;outline-offset:-3px}.row>label{color:var(--dim);font-size:15px}#o-mon{margin-left:auto}
-#pie{position:sticky;bottom:0;z-index:1;background:var(--n2);padding:8px 0 14px}#pie .go{width:100%}#nm:empty,#cp:empty{display:none}
+.txt{font:inherit;color:var(--ink);background:#41336f;border:0;height:44px;padding:3px 12px 0;width:100%;user-select:text;-webkit-user-select:text}.txt::placeholder{color:#a99cc9}.txt:focus{outline:3px solid #fff;outline-offset:-3px}.row>label{color:var(--dim);font-size:15px}#o-mon{margin-left:auto}
+.pie{display:flex;gap:10px;position:sticky;bottom:0;z-index:1;background:var(--n2);padding:8px 0 14px}.pie .go{flex:1;padding-left:12px;padding-right:12px}#nm:empty,#cp:empty{display:none}
 #card .alt,#card .go{padding-left:14px;padding-right:14px}
 @media(orientation:landscape){#card{place-items:center end;background:none}#card>div{width:min(47%,460px)}}
+#intro{position:fixed;left:0;right:0;bottom:0;padding:0 16px 30px;display:flex;justify-content:center;pointer-events:none}#intro .go{pointer-events:auto;min-width:170px}@media(orientation:landscape){#intro{justify-content:flex-end;padding-bottom:16px}}
+/* creador: fichas con borde grueso, fondo de cielo y visto bueno verde */
+#tabs{display:flex;gap:4px;justify-content:space-between}#tabs button{flex:1 1 0;max-width:52px;height:44px;padding:0;background:#41336f;border:3px solid #120b26;border-radius:12px}#tabs svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#tabs [aria-current]{background:#8fe08a;color:#123016;box-shadow:inset 0 -4px #55b05a}
+#p-look,#p-n,#p-s{min-height:236px;align-content:start}#p-look{display:grid;gap:8px}#p-s label{color:var(--dim)}#p-n .txt{height:60px;font-size:24px;text-align:center}
+.looks{--c:4;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:8px;justify-content:center}.looks.tres{--c:3}
+.look{position:relative;height:88px;padding:0;overflow:hidden;display:grid;place-items:center;border:3px solid #120b26;border-radius:14px;background:linear-gradient(#7cc8f5 0 68%,#8fd07a 68%)}.look canvas{height:82px;position:static}.look span{color:#1c1538;font-weight:800;line-height:1.1;padding:4px}
+.look[aria-pressed=true]{outline:4px solid #8fe08a;outline-offset:0}.look[aria-pressed=true]::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#2f9a4a url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" fill="none" stroke="white" stroke-width="4"/></svg>')}.look:focus-visible{outline:4px solid #fff}
+#cols{gap:4px;flex-wrap:nowrap;justify-content:space-between}#cols .sw{flex:1 1 0;max-width:48px;min-width:0;width:auto;height:auto;aspect-ratio:1;min-height:0;border-color:var(--n2)}#cols .sw[aria-pressed=true]{border-color:var(--ink)}
+@media(orientation:portrait) and (max-height:680px){.pan{max-height:76%}.look{height:72px}.look canvas{height:66px}#p-look,#p-n,#p-s{min-height:0}}
+@media(max-height:460px){#make{gap:6px;padding-top:8px}#pt{position:absolute;opacity:0;pointer-events:none}.look{height:80px}.look canvas{height:74px}#p-look,#p-n,#p-s{min-height:0}.pan .pie{padding:4px 0 8px}#o-con .look{height:70px}#o-con canvas{height:64px}}
 #nm{font-size:13px;color:var(--dim);font-weight:600}
 #tro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:15px;line-height:1.2;margin:0;padding:0;list-style:none}#tro li{display:flex;gap:8px;align-items:center;color:var(--dim)}#tro li.si{color:#ffe08a;font-weight:800}#tro svg{width:20px;height:20px;flex:none;fill:currentColor}
 @media(max-height:460px){#card{padding:8px 16px}#card>div{padding:12px 16px;gap:6px}#card dl{gap:1px 14px}#card .tot{padding-top:4px;font-size:20px}#btns button{min-height:44px;font-size:16px}#card p{font-size:15px}#keys button{height:64px}#card h2{font-size:26px}#say{top:66px}}
@@ -81,7 +91,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 <canvas id="c" aria-label="Escena del juego"></canvas>
 
 <div id="hud" hidden>
-  <div id="clock"><span id="hora">04:00</span><span id="vid" role="img"></span></div>
+  <div id="clock"><span id="hora">06:15</span><span id="vid" role="img"></span></div>
   <div id="mid"><span id="obj"></span><div id="bar"><i></i></div></div>
   <button id="mute" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
 </div>
@@ -92,26 +102,33 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
   <button id="kr" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 3v18l12-9z"/></svg></button>
 </div>
 
-<section id="make">
-  <h1>Turno al observatorio</h1>
-  <div class="row"><span>Personaje</span><div class="ops" id="o-sel"></div></div>
-  <div class="row"><label for="nombre">Nombre</label><input id="nombre" type="text" maxlength="12" autocomplete="off" spellcheck="false"></div>
-  <div><label for="sueldo" style="color:var(--dim);font-size:15px">¿Cuánto quieres ganar al mes?</label>
-    <div id="pay"><output id="sout" for="sueldo"></output><small id="snote"></small><div class="ops" id="o-mon"></div></div>
-    <input type="range" id="sueldo" min="500000" max="5000000" step="100000"></div>
-  <div class="row"><span>Pelo</span><div class="ops" id="o-hair"></div></div>
-  <div class="row" id="r-hc"><span>Color pelo</span><div class="ops" id="o-hc"></div></div>
-  <div class="row"><span>Cuerpo</span><div class="ops" id="o-body"></div></div>
-  <div class="row"><span>Piel</span><div class="ops" id="o-skin"></div></div>
-  <div class="row"><span>Parka</span><div class="ops" id="o-coat"></div></div>
-  <div id="pie"><button class="go" id="start">Salir a trabajar</button></div>
+<div id="intro" hidden><button class="go" id="emp">Empezar</button></div>
+
+<section id="make" class="pan" aria-label="Crea tu personaje">
+  <nav id="tabs" aria-label="Partes"></nav>
+  <h1 id="pt"></h1>
+  <div id="p-look"><div class="looks" id="looks"></div><div class="ops" id="cols"></div></div>
+  <div id="p-n" hidden><input id="nombre" class="txt" placeholder="Opcional" aria-label="Nombre" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
+  <div id="p-s" hidden><label for="sueldo">¿Cuánto quieres ganar al mes?</label>
+    <div id="pay"><output id="sout" for="sueldo"></output><small id="snote"></small></div>
+    <input type="range" id="sueldo" min="500000" max="5000000" step="100000"><div class="ops" id="o-mon"></div></div>
+  <div class="pie"><button class="alt" id="azar">Al azar</button><button class="go" id="sig">Siguiente</button></div>
+</section>
+
+<section id="par" class="pan" hidden>
+  <h1>¿Con quién subes al turno?</h1>
+  <div class="looks tres" id="o-con" role="group" aria-label="Compañero"></div>
+  <div class="row" id="r-nc"><label for="nomc">Su nombre</label><input id="nomc" class="txt" placeholder="Opcional" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
+  <div class="pie"><button class="alt" id="volver">Volver</button><button class="go" id="start">Salir a trabajar</button></div>
 </section>
 
 <section id="card" hidden><div><h2 id="ct"></h2><p id="cp"></p><span id="nm"></span><dl id="cd"></dl><ul id="tro" hidden></ul><div id="btns"></div></div></section>
 
-<script src="arte.js?v=3"></script>
-<script src="musica.js?v=3"></script>
-<script src="pista.js?v=3"></script>
-<script src="juego.js?v=3"></script>
+<script src="arte.js?v=4"></script>
+<script src="musica.js?v=4"></script>
+<script src="pista.js?v=4"></script>
+<script src="creador.js?v=4"></script>
+<script src="intro.js?v=4"></script>
+<script src="juego.js?v=4"></script>
 </body>
 </html>
