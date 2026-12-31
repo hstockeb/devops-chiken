@@ -10,7 +10,7 @@ const PARTES=[
  {k:'rop',t:'Ropa',i:ic('<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/>'),o:ROPA,col:'coat',cols:CO,lleno:1},
  {k:'ext',t:'Extras',i:ic('<path d="M4 15a8 8 0 0 1 16 0M2 15h20v4H2zM12 7V4"/>'),o:EXTRA},
  {k:'n',t:'Nombre',i:ic('<path d="m4 20 1-5L16 4l4 4L9 19z"/>')},
- {k:'$',t:'Sueldo y dificultad',i:ic('<path d="M12 2v20M17 6c-6-4-12 0-8 4 2 2 6 2 8 4 3 5-6 7-11 3"/>')}];
+ {k:'$',t:'Dificultad y sueldo',i:ic('<path d="M12 2v20M17 6c-6-4-12 0-8 4 2 2 6 2 8 4 3 5-6 7-11 3"/>')}];
 let enP=0;
 /* miniatura: la cara, o el cuerpo entero en las pestañas de cuerpo y ropa */
 const mini=(L,lleno)=>lleno?hornear(84,84,.53,79,151,g=>man(g,0,0,1,L,{noShadow:1})):hornear(58,58,.66,44,50,g=>head(g,L));
@@ -25,8 +25,9 @@ function form(){const P=PARTES[enP],L=me(),tabs=$('tabs');
  if(P.k==='$')pago();
  $('sig').textContent=enP<PARTES.length-1?'Siguiente':'Elegir con quién subir'}
 const marca=(P,i)=>[...$('looks').children].forEach((b,j)=>b.setAttribute('aria-pressed',(P.ord?P.ord[j]:j)===i));
-function pago(){const mo=$('o-mon');if(!mo.children.length)['Pesos','Dólares'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{audio();G.usd=i;save();pago();beep(380+i*50,.07)};mo.append(b)});[...mo.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===G.usd));
- const r=$('sueldo');r.min=G.usd?1000:500000;r.max=G.usd?10000:5000000;r.step=G.usd?500:100000;r.value=sal();$('sout').textContent=money(sal());const h=hard(),v=vidas();$('snote').textContent=(G.usd?'Imposible':h<.12?'Fácil':h<.4?'Normal':h<.75?'Difícil':'Infernal')+' · '+v+(v===1?' vida':' vidas')}
+function pago(){const gr=(id,op,v,set)=>{const e=$(id);if(!e.children.length)op.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{audio();set(i);save();pago();beep(380+i*50,.07)};e.append(b)});[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v))};
+ gr('o-dif',['Fácil','Normal','Difícil'],G.dif,i=>G.dif=i);gr('o-mon',['Pesos','Dólares'],G.usd,i=>G.usd=i);
+ const r=$('sueldo');r.min=G.usd?1000:500000;r.max=G.usd?10000:5000000;r.step=G.usd?500:100000;r.value=sal();$('sout').textContent=money(sal());const v=vidas();$('snote').textContent=(G.usd?'Imposible':G.sueldo<15e5?'Tranquilo':G.sueldo<3e6?'Más tráfico':'Mucho más tráfico')+' · '+v+(v===1?' vida':' vidas')}
 function sorpresa(){for(const p of PARTES)if(p.o){me()[p.k]=Math.floor(rnd(p.o.length));if(p.cols)me()[p.col]=Math.floor(rnd(p.cols.length))}save();form();[523,659,784].forEach((f,i)=>beep(f,.08,'square',.06,f,i*.07))}
 /* segundo paso: con quien subes */
 function equipo(){mode='equipo';show('make',0);show('par',1);$('par').scrollTop=0;formC()}

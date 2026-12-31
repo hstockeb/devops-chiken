@@ -2,14 +2,15 @@
 'use strict';
 const $=id=>document.getElementById(id),cv=$('c'),X=cv.getContext('2d');
 let W=200,H=380,PX=2;const key={l:0,r:0,a:0};
-let vuelve=0,G={yo:{n:'',who:0,hair:0,hc:1,body:1,skin:1,coat:0,ojo:0,rop:0,ext:0},con:0,nc:['','','',''],sueldo:1500000,usd:0,dolar:3000,vid:4,ganadas:0,stage:-1,min:375,box:0,tot:0,lost:0,hits:0,mon:0,cafe:0,mejor:0,rojos:0};
+let vuelve=0,G={yo:{n:'',who:0,hair:0,hc:1,body:1,skin:1,coat:0,ojo:0,rop:0,ext:0},dif:1,con:0,nc:['','','',''],sueldo:1500000,usd:0,dolar:3000,vid:4,ganadas:0,stage:-1,min:375,box:0,tot:0,lost:0,hits:0,mon:0,cafe:0,mejor:0,rojos:0};
 try{const s=JSON.parse(localStorage.getItem('turno-obs3')),v=s?0:JSON.parse(localStorage.getItem('turno-obs2'));if(s&&s.yo){Object.assign(G,s,{yo:{...G.yo,...s.yo}});vuelve=1}
  /* partidas de antes, con dos personajes: queda el elegido, sin el nombre que proponia el juego */
  else if(v&&v.looks){const y=v.looks[v.sel]||v.looks[0];Object.assign(G,{yo:{...G.yo,...y,n:['Beto','Toño'].includes(y.n)?'':y.n||'',who:y.who|0},sueldo:v.sueldo,usd:v.usd,dolar:v.dolar,mejor:v.mejor||0})}}catch(e){}
-const save=()=>{try{localStorage.setItem('turno-obs3',JSON.stringify({yo:G.yo,con:G.con,nc:G.nc,sueldo:G.sueldo,usd:G.usd,dolar:G.dolar,mejor:G.mejor}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('turno-obs3',JSON.stringify({yo:G.yo,dif:G.dif,con:G.con,nc:G.nc,sueldo:G.sueldo,usd:G.usd,dolar:G.dolar,mejor:G.mejor}))}catch(e){}};
 const me=()=>G.yo,nom=()=>(G.yo.n||'').trim(),eq=()=>EQUIPO[G.con],nomC=()=>eq()?(G.nc[G.con]||'').trim():'',sal=()=>G.usd?G.dolar:G.sueldo,
-/* dificultad: 0 a 1 en pesos; en dolares es 2, imposible a proposito */
-hard=()=>G.usd?2:(G.sueldo-5e5)/45e5,vidas=()=>G.usd?1:hard()<.25?5:hard()<.65?4:3,money=n=>(G.usd?'US$':'$')+Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
+/* dificultad elegida: esp separa los obstaculos, vel la velocidad, t el plazo, cur la fuerza de las curvas, toq el ancho de los choques. El sueldo suma encima; en dolares es 2, imposible a proposito */
+niv=()=>[{esp:2.1,vel:.76,t:1.5,cur:.5,toq:.78,v:8,b:-.7},{esp:1.55,vel:.86,t:1.3,cur:.72,toq:.88,v:6,b:-.4},{esp:1,vel:1,t:1,cur:1,toq:1,v:4,b:0}][G.usd?2:G.dif],
+hard=()=>G.usd?2:niv().b+(G.sueldo-5e5)/45e5*(G.dif===2?1:.7),vidas=()=>G.usd?1:niv().v-(G.sueldo>3e6?1:0),money=n=>(G.usd?'US$':'$')+Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
 let S=null,mode='create',freeze=0,trauma=0;
 
 /* ---------- sonido ---------- */
@@ -47,7 +48,7 @@ const cumbre=(x,hor,sz,l)=>{const b=Math.round(l*6)/6,z=Math.round(sz*12)/12,w=M
 
 /* ---------- carga ---------- */
 const ICE=[330,430],FIRE=215,TRK=530;
-function carga(){const tot=4+Math.round(Math.min(hard(),1.3)*3);G.tot=tot;return{tot,left:tot,x:150,y:0,vy:0,f:1,car:false,cold:.15,fz:0,fall:0,wk:0,load:0,cam:0,sn:Array.from({length:46},()=>[rnd(),rnd(),rnd(1,.3)]),w:810,done:0,toss:null}}
+function carga(){const tot=Math.max(3,4+Math.round(Math.min(hard(),1.3)*3));G.tot=tot;return{tot,left:tot,x:150,y:0,vy:0,f:1,car:false,cold:.15,fz:0,fall:0,wk:0,load:0,cam:0,sn:Array.from({length:46},()=>[rnd(),rnd(),rnd(1,.3)]),w:810,done:0,toss:null}}
 function upCarga(D,dt){const L=me();
  if(D.toss){D.toss.t+=dt*2.4;if(D.toss.t>=1){D.toss=null;D.load++;G.box=D.load;trauma=Math.max(trauma,.25);beep(200,.12,'square',.08,120);beep(660,.14,'square',.05,660,.08);if(D.load>=D.tot){D.done=.01;say('¡Todo cargado! A la camioneta')}}}
  if(D.done){D.done+=dt;if(D.done>1.9)next();return}
@@ -57,7 +58,7 @@ function upCarga(D,dt){const L=me();
  if(D.fz<=0&&D.fall<=0){const st=key.r-key.l,sp=[195,175,160,148,137,127][L.body]*(D.car?.84:1)*(1-D.cold*.25);if(st){D.f=st;D.x+=st*sp*dt;D.wk+=dt*sp*.075;D.mv=1}if(key.a&&D.y===0){D.vy=330;D.y=.1;beep(330,.14,'square',.05,620)}}
  if(D.y>0){D.y+=D.vy*dt;D.vy-=900*dt;if(D.y<=0)D.y=D.vy=0}
  D.x=clamp(D.x,62,TRK-12);
- if(D.y===0&&D.fall<=0&&D.mv)for(const i of ICE)if(Math.abs(D.x-i)<19){D.fall=1;D.x+=D.f*34;trauma=.4;beep(500,.3,'square',.07,120);if(D.car){D.car=false;D.left++;say('¡Resbalón! La caja vuelve al montón')}else say('¡Resbalón! Salta el hielo')}
+ if(D.y===0&&D.fall<=0&&D.mv)for(const i of ICE)if(Math.abs(D.x-i)<19*niv().toq){D.fall=1;D.x+=D.f*34;trauma=.4;beep(500,.3,'square',.07,120);if(D.car){D.car=false;D.left++;say('¡Resbalón! La caja vuelve al montón')}else say('¡Resbalón! Salta el hielo')}
  if(!D.car&&D.left>0&&D.x<112&&D.y===0){D.car=true;D.left--;beep(420,.08)}
  if(D.car&&D.x>TRK-30){D.car=false;D.toss={t:0,x:D.x+30}}
  hud(`Cajas ${D.load} de ${D.tot}`,D.load/D.tot)}
@@ -127,7 +128,7 @@ function fin(){mode='fin';Musica.toca('llegada');const late=Math.max(0,Math.roun
  card(n===5?'¡Subida perfecta!':nom()?`¡${nom()} llegó al observatorio!`:'¡Llegaste al observatorio!',rec?'¡Nuevo récord de sueldo!':n===5?'Los cinco trofeos. Mañana a las 6:15 de nuevo.':'Mañana a las 6:15 hay revancha.',nomC()?'Subiste con '+nomC():'',rows,tr,[['Otra subida',()=>{fresh();go(0)}],['Cambiar personaje',()=>{fresh();home()},'alt']])}
 /* sin vidas: se puede repetir la etapa con las vidas completas */
 function muere(p,tt='Sin vidas'){mode='muerto';Musica.ritmo(1);clearKeys();motor(0);show('keys',0);show('say',0);$('ka').hidden=true;[440,370,311,220].forEach((f,i)=>beep(f,.22,'square',.07,f*.94,i*.2));const i=G.stage;
- card(tt,p,'',[],[],[['Repetir etapa',()=>{Object.assign(G,ck,{vid:vidas()});go(i)}],['Cambiar personaje o sueldo',()=>{fresh();home()},'alt']])}
+ card(tt,p,'',[],[],[['Repetir etapa',()=>{Object.assign(G,ck,{vid:vidas()});go(i)}],...(G.dif&&!G.usd?[['Repetir más fácil',()=>{G.dif--;save();Object.assign(G,ck,{vid:vidas()});go(i)},'alt']]:[]),['Cambiar personaje o sueldo',()=>{fresh();home()},'alt']])}
 const fresh=()=>Object.assign(G,{vid:vidas(),ganadas:0,rojos:0,oficina:0,min:375,box:0,tot:0,lost:0,hits:0,mon:0,cafe:0,sol:false});
 function home(){mode='create';enP=vuelve?PARTES.length-1:0;vuelve=1;G.stage=-1;for(const i of['hud','keys','say','card','par','intro'])show(i,0);show('make',1);Musica.toca('crear');Musica.pide('crear').then(()=>Musica.pide('noche'));form()}
 $('emp').onclick=()=>tocaIntro();

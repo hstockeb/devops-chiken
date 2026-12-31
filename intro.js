@@ -10,7 +10,7 @@ function upIntro(dt){if(!IN.on)return;IN.t+=dt;const t=IN.t,ev=(k,a,f)=>{if(t>=a
  ev('res',3.6,()=>{beep(700,.4,'square',.07,110);trauma=.5});ev('caja',5,()=>{beep(140,.2,'square',.09,60);trauma=.4});ev('perro',5.4,()=>{beep(520,.07,'square',.06,300);beep(520,.09,'square',.06,280,.13)});
  ev('gal',7.6,()=>[0,.12,.24,.42,.54,.66].forEach(d=>beep(240,.05,'triangle',.12,160,d)));ev('boc',9.7,()=>{beep(392,.12,'square',.07);beep(392,.26,'square',.07,392,.17)});ev('fre',10.9,()=>beep(900,.3,'sawtooth',.03,500));
  for(let i=0;i<20;i++)ev('l'+i,TIT+i*.06+.3,()=>i%2||beep(500+i*40,.05,'square',.04));ev('tit',TIT,()=>{trauma=.6;$('emp').textContent='Jugar'});if(t>=TIT&&$('emp').textContent!=='Jugar')$('emp').textContent='Jugar'}
-function letrero(s,cx,y,t0,cols){const t=IN.t,a=15,x0=Math.round(cx-(s.length*a)/2)+7;X.font='16px "Press Start 2P",monospace';X.textAlign='center';
+function letrero(s,cx,y,t0,cols,z=2){const t=IN.t,a=z*7.5,x0=Math.round(cx-(s.length*a)/2)+7;X.font=z*8+'px "Press Start 2P",monospace';X.textAlign='center';
  for(const cap of[0,1])[...s].forEach((c,i)=>{const e=(t-t0-i*.06)/.55;if(e<0||c===' ')return;const b=e<1?e*e:1,re=e>=1&&e<1.6?Math.sin((e-1)/.6*Math.PI)*7:0,on=e>2&&!calm?Math.round(Math.sin(T*3-i*.5)*1.6):0,x=x0+i*a+1,yy=Math.round(lerp(-30,y,b)-re+on);
   if(!cap){X.fillStyle='#1a1030';for(let p=-2;p<3;p++)for(let q=-2;q<6;q+=1)X.fillText(c,x+p,yy+q)}else{const f=cols[i%cols.length];X.fillStyle=dark(f,.35);X.fillText(c,x,yy+2);X.fillStyle=f;X.fillText(c,x,yy)}})}
 function drIntro(){const t=IN.t,alto=H>W*1.2,gy=Math.round(H*(alto?.74:.86)),s=alto?.6:.52,fin=t>=TIT,hor=gy-10,m=W/2;
@@ -34,12 +34,12 @@ function drIntro(){const t=IN.t,alto=H>W*1.2,gy=Math.round(H*(alto?.74:.86)),s=a
   if(t>11.75){X.globalAlpha=clamp((t-11.75)*4);R_('#fff',0,0,W,H);X.globalAlpha=1}
  }else{const e=t-TIT,sal=(i,f=1)=>calm?0:Math.round(Math.max(0,Math.sin(T*6.5-i*.8))*9*f),dx=Math.min(48,W*.2);
   gente(m-dx*1.72,gy,s*.85,EQUIPO[2],{face:1,ph:1,up:Math.floor(T*1.3)%2,air:sal(1)});gente(m+dx*1.72,gy,s*.85,EQUIPO[1],{face:-1,ph:2,up:Math.floor(T*1.3+1)%2,air:sal(2)});gente(m-dx*.88,gy+3,s*.9,EQUIPO[3],{face:1,ph:3,air:sal(3)});gente(m+dx*.88,gy+3,s*.9,EQUIPO[0],{face:-1,ph:4,air:sal(4)});gente(m,gy+8,s,me(),{face:1,up:1,air:sal(5)});
-  const z=(e%9)-2;if(z>0&&z<5&&!calm)corre('zorro',W+20-z*(W+50)/4,gy+18,24);
+  corre('gallina',m+(calm?0:Math.sin(T*.7)*W*.3),gy+20,30,Math.cos(T*.7)>0);const z=(e%9)-2;if(z>0&&z<5&&!calm)corre('zorro',W+20-z*(W+50)/4,gy+30,24);
   if(e<2.5&&!calm)for(let i=0;i<30;i++)R_(['#ff7259','#ffc93d','#7cc8f5','#8fe08a'][i%4],(i*41+Math.sin(T+i)*6)%W,(i*23%60)-60+e*(90+i%5*22),2,3);
   if(e<.4){X.globalAlpha=1-e/.4;R_('#fff',0,0,W,H);X.globalAlpha=1}}
  /* telon */
  const ab=IN.on?ease(.1,1.7,t):0,an=Math.round(lerp(W/2+1,fin?4:Math.max(9,W*.055),ab)),pl=['#7d2340','#a83350','#cf4a5c','#e8636a','#cf4a5c','#a83350'];
  for(const d of[0,1])for(let x=0;x<an;x++){const on=Math.sin((x+(ab>0&&ab<1?T*20:0))*.05)*2,f=pl[Math.floor(x/Math.max(1.2,an/42))%6],xx=d?W-1-x:x;R_(f,xx,0,1,Math.round(gy+3+on));R_('#ffc93d',xx,Math.round(gy+on),1,3)}
  const vh=Math.round(H*(alto?.05:.08)),n=Math.max(6,Math.round(W/26));for(let i=0;i<n;i++){const w=W/n,cx=(i+.5)*w;X.fillStyle='#1a1030';X.beginPath();X.ellipse(cx,vh,w/2+1,vh*.62+3,0,0,Math.PI);X.fill();X.fillStyle='#ffc93d';X.beginPath();X.ellipse(cx,vh,w/2,vh*.62+2,0,0,Math.PI);X.fill();X.fillStyle=i%2?'#cf4a5c':'#a83350';X.beginPath();X.ellipse(cx,vh,w/2,vh*.62-1,0,0,Math.PI);X.fill()}R_('#a83350',0,0,W,vh);R_('#cf4a5c',0,0,W,Math.round(vh*.4));
- if(fin){const y=alto?Math.round(H*.27):Math.round(vh*1.62+20);letrero('TURNO AL',m,y,TIT+.1,['#fff6ee']);letrero('OBSERVATORIO',m,y+(alto?27:24),TIT+.55,['#ff7259','#ffc93d','#8fe08a','#7cc8f5'])}
- if(!IN.on){const y=Math.round(gy*.5);disco('#1a1030',m,y,31);disco('#ffc93d',m,y,29);disco('#3a2f7a',m,y,26);cara(m,y+3,.62,me())}}
+ if(fin){const y=alto?Math.round(H*.27):Math.round(vh*1.62+20);const z=alto?3:2;letrero('DEVOPS',m,y,TIT+.1,['#fff6ee'],z);letrero('CHIKEN',m,y+(alto?36:24),TIT+.45,['#ff7259','#ffc93d','#8fe08a','#7cc8f5'],z)}
+ if(!IN.on){const y=Math.round(gy*.5);disco('#1a1030',m,y,31);disco('#ffc93d',m,y,29);disco('#3a2f7a',m,y,26);{const c=bicho('gallina0d',44);pon(c,m-c.width/2,y-c.height/2)}}}

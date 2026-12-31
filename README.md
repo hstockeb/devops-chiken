@@ -1,8 +1,8 @@
-# devops-chiken
+# Devops Chiken
 
-**Turno al observatorio**: juego de pixel art de 16 bits, en español, para teléfono y computador.
+Juego de pixel art de 16 bits, en español, para teléfono y computador.
 
-Creas tu personaje, eliges con quién subir al turno, sales atrasado a las 6:15 y tienes hasta las 6:30 para llegar a la oficina, cargas la camioneta con frío y subes por ciudad, campo y montaña mientras amanece.
+Creas tu personaje, eliges la dificultad, eliges con quién subir al turno, sales atrasado a las 6:15 y tienes hasta las 6:30 para llegar a la oficina, cargas la camioneta con frío y subes por ciudad, campo y montaña mientras amanece.
 
 Todos los nombres de calles, barrios y lugares son inventados.
 
