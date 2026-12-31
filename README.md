@@ -24,15 +24,18 @@ npx http-server .
 | `creador.js` | Creador de personaje y elección de compañero |
 | `mapa.js` | Mapa de etapas con relieve |
 | `carga.js` | Rompecabezas para cargar la camioneta |
+| `mini.js` | Los cinco minijuegos del turno |
 | `intro.js` | Telón, gags y título |
 | `trazado.js` | Curvas, pendientes y densidad de casas de las dos rutas, a otra escala |
 | `pista.js` | Rutas, obstáculos, física del auto y pista en perspectiva |
 | `juego.js` | Etapas, controles y puntaje |
 | `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
 | `arte.js` | Vehículos, edificios y objetos, convertidos a pixeles al cargar |
-| `musica.js` | Ocho temas originales, escritos nota por nota |
+| `musica.js` | Nueve temas originales, escritos nota por nota |
 
 Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
+
+Al llegar hay cinco tareas de turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y encontrar un baño libre. También se pueden practicar desde el título.
 
 ## Datos de las rutas
 

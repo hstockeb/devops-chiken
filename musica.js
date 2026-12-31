@@ -28,6 +28,9 @@ campo:{n:'Camino de caballos',bpm:138,sw:.2,lead:'silbido',dob:'pua',bajo:'salta
 montana:{n:'Cumbre al amanecer',bpm:156,sw:0,lead:'bronce',dob:'flauta',bajo:'octava',acomp:'arpegio',pad:1,bat:'epica',
  ac:'Em C D Em Em C G D C D Em G C D B7 B7',
  mel:`e5.4 g5.2 b5.2 e6.6 d6.2|c6.4 g5.4 e5.4 g5.4|d6.4 a5.2 f#5.2 a5.6 d5.2|e5.2 f#5.2 g5.2 a5.2 b5.8|e6.4 b5.2 g5.2 e5.4 b5.4|c6.4 e6.4 g6.6 e6.2|d6.4 b5.4 g5.4 b5.4|a5.2 b5.2 a5.2 f#5.2 d5.8|e6.6 d6.2 c6.4 e6.4|f#6.6 e6.2 d6.4 a5.4|g6.6 f#6.2 e6.4 b5.4|d6.4 b5.2 g5.2 d5.8|c6.2 d6.2 e6.2 g6.2 e6.8|d6.2 e6.2 f#6.2 a6.2 f#6.8|b5.4 d#6.4 f#6.4 d#6.4|b5.6 a5.2 f#5.4 b5.4`},
+turno:{n:'Mesa de ayuda',bpm:132,sw:.14,lead:'marimba',dob:'flauta',bajo:'salta',acomp:'corte',bat:'campo',
+ ac:'G Em C D G Em C D C D Bm Em Am D G D7',
+ mel:`d5.2 g5.1 -.1 g5.2 b5.2 a5.2 g5.2 e5.4|g5.2 e5.1 -.1 e5.2 g5.2 b5.4 -.4|c6.2 b5.2 g5.2 e5.2 c5.2 e5.2 g5.4|a5.2 f#5.2 d5.2 f#5.2 a5.4 -.4|d5.2 g5.1 -.1 g5.2 b5.2 d6.2 b5.2 g5.4|e6.2 d6.2 b5.2 g5.2 e5.4 -.4|c5.2 e5.2 g5.2 c6.2 b5.2 g5.2 e5.4|f#5.2 a5.2 c6.2 a5.2 d5.4 -.4|e6.4 c6.2 g5.2 e5.2 g5.2 c6.4|d6.4 a5.2 f#5.2 d5.2 f#5.2 a5.4|d6.2 b5.2 f#5.2 b5.2 d6.4 b5.4|g5.2 b5.2 e6.2 b5.2 g5.4 -.4|c6.2 a5.2 e5.2 a5.2 c6.2 e6.2 a5.4|f#5.2 a5.2 d6.2 c6.2 a5.2 f#5.2 d5.4|g5.2 b5.2 d6.2 b5.2 g5.2 d5.2 g5.4|a5.2 c6.2 a5.2 f#5.2 d5.4 -.4`},
 llegada:{n:'Llegamos',bpm:120,sw:0,una:1,lead:'bronce',dob:'marimba',bajo:'largo',acomp:'corte',pad:1,bat:'nada',
  ac:'C F G C',mel:`g5.2 g5.1 g5.1 c6.4 e6.4 g6.4|a6.4 f6.2 a6.2 c6.4 f6.4|g6.2 f6.2 d6.2 b5.2 d6.4 g6.4|c6.2 e6.2 g6.2 e6.2 c6.8`}};
 /* patrones de bateria: 16 pasos; K bombo, S caja, H platillo, C conga grave, c conga aguda, W madera, M maraca */
