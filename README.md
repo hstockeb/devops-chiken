@@ -6,19 +6,21 @@ Creas tu personaje, manejas de noche a la oficina, cargas la camioneta con frío
 
 ## Correrlo
 
+Se publica con GitHub Pages desde `main`, carpeta raíz: https://hstockeb.github.io/devops-chiken/
+
 Es un sitio estático, sin instalación ni compilación:
 
 ```sh
-npx http-server public
+npx http-server .
 ```
 
 ## Archivos
 
 | Archivo | Qué tiene |
 |---|---|
-| `public/index.html` | Pantallas, botones y estilos |
-| `public/juego.js` | Etapas, pista en perspectiva, controles y puntaje |
-| `public/arte.js` | Dibujos, convertidos a pixeles al cargar |
-| `public/musica.js` | Siete temas originales, escritos nota por nota |
+| `index.html` | Pantallas, botones y estilos |
+| `juego.js` | Etapas, pista en perspectiva, controles y puntaje |
+| `arte.js` | Dibujos, convertidos a pixeles al cargar |
+| `musica.js` | Siete temas originales, escritos nota por nota |
 
 Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
