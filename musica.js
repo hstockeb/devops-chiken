@@ -19,7 +19,7 @@ carga:{n:'Cajas y hielo',bpm:126,sw:0,lead:'marimba',dob:'madera',bajo:'tumba',a
 ciudad:{n:'Circuito ciudad',bpm:150,sw:.1,lead:'bronce',bajo:'octava',acomp:'corte',bat:'carrera',
  ac:'G G C D G Em C D C D Bm Em C D G D7',
  mel:`d5.2 g5.2 b5.2 g5.2 d6.3 b5.1 g5.4|b5.2 a5.2 g5.2 d5.2 g5.6 -.2|e5.2 g5.2 c6.2 g5.2 e6.3 d6.1 c6.4|d6.2 c6.2 a5.2 f#5.2 d5.6 -.2|d5.2 g5.2 b5.2 d6.2 g6.4 d6.4|e6.3 d6.1 b5.2 g5.2 e5.6 -.2|c6.2 e6.2 d6.2 c6.2 g5.4 e5.4|f#5.2 a5.2 d6.2 a5.2 d6.4 -.4|e6.6 d6.2 c6.4 g5.4|d6.6 c6.2 a5.4 f#5.4|d6.6 b5.2 f#5.4 b5.4|g5.2 a5.2 b5.2 g5.2 e5.8|c6.3 b5.1 c6.2 e6.2 g5.8|d6.3 c#6.1 d6.2 f#6.2 a5.8|g5.2 b5.2 d6.2 g6.2 b5.2 d6.2 g5.4|a5.2 f#5.2 d5.2 a5.2 d6.4 -.4`},
-campo:{n:'Camino de vacas',bpm:138,sw:.2,lead:'silbido',dob:'pua',bajo:'salta',acomp:'rasgueo',bat:'campo',
+campo:{n:'Camino de caballos',bpm:138,sw:.2,lead:'silbido',dob:'pua',bajo:'salta',acomp:'rasgueo',bat:'campo',
  ac:'F F A# F F Dm G C7 A# F C F A# Dm C7 F',
  mel:`c5.2 f5.2 a5.2 f5.2 c6.4 a5.4|a5.2 g5.2 f5.2 g5.2 a5.6 -.2|d5.2 f5.2 a#5.2 f5.2 d6.4 a#5.4|c6.2 a5.2 g5.2 f5.2 c5.6 -.2|c5.2 f5.2 a5.2 c6.2 f6.4 c6.4|d6.2 c6.2 a5.2 f5.2 d5.6 -.2|g5.2 b5.2 d6.2 b5.2 g5.4 d5.4|e5.2 g5.2 c6.2 g5.2 c6.6 -.2|d6.6 c6.2 a#5.4 f5.4|c6.6 a#5.2 a5.4 f5.4|g5.4 a5.2 a#5.2 c6.4 e5.4|f5.2 g5.2 a5.2 c6.2 a5.8|a#5.3 a5.1 a#5.2 d6.2 f6.4 d6.4|d6.3 a5.1 f5.2 a5.2 d5.8|e5.2 g5.2 c6.2 g5.2 e6.4 c6.4|f5.4 a5.2 g5.2 f5.4 -.4`},
 montana:{n:'Cumbre al amanecer',bpm:156,sw:0,lead:'bronce',dob:'flauta',bajo:'octava',acomp:'arpegio',pad:1,bat:'epica',
@@ -66,4 +66,5 @@ const pide=id=>{let p=lista.get(id);if(p)lista.delete(id);else p=sintetiza(id).c
 return{TEMAS,notas,acorde,sintetiza,pide,
  inicia(c){if(ctx)return;ctx=c;vol=c.createGain();vol.gain.value=.5;vol.connect(c.destination);if(quiere){const q=quiere;quiere=null;this.toca(q)}},
  async toca(id){if(quiere===id)return;quiere=id;if(!ctx)return;const b=await pide(id);if(quiere!==id||!b)return;const t=ctx.currentTime;if(act){act.g.gain.setTargetAtTime(0,t,.14);act.s.stop(t+.9)}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=!TEMAS[id].una;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(TEMAS[id].una?.02:.25));s.connect(g);g.connect(vol);s.start();act={s,g}},
+ ritmo(r){if(act)act.s.playbackRate.setTargetAtTime(r,ctx.currentTime,.2)},
  volumen(v){if(ctx)vol.gain.setTargetAtTime(v,ctx.currentTime,.05)}}})();
