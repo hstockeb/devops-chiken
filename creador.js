@@ -35,6 +35,8 @@ function formC(){const el=$('o-con');if(!el.children.length)el.append(...EQUIPO.
  [...el.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===G.con));show('r-nc',!!eq());if($('nomc')!==document.activeElement)$('nomc').value=G.nc[G.con]||''}
 /* los botones se conectan cuando juego.js ya definio $ */
 function iniciaCreador(){
+/* tocar al personaje lo hace dar una vuelta */
+cv.addEventListener('pointerdown',()=>{if(mode==='create'||mode==='equipo'){gente.v=T;beep(440,.18,'square',.05,880)}});
 $('sueldo').oninput=e=>{G[G.usd?'dolar':'sueldo']=+e.target.value;save();pago()};
 $('nombre').oninput=e=>{me().n=e.target.value;save()};$('nomc').oninput=e=>{G.nc[G.con]=e.target.value;save()};
 $('nombre').onkeydown=$('nomc').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};

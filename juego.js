@@ -31,7 +31,7 @@ const rot=(s,x,y,f='#fff6ee',z=1)=>{X.font=8*z+'px "Press Start 2P",monospace';X
 const lk=L=>[L.who,L.hair,L.hc,L.body,L.skin,L.coat,L.ojo|0,L.rop|0,L.ext|0].join('');
 /* personaje horneado: pies en x,y */
 function gente(x,y,s,L,o={}){const q={...o};if(o.mv)q.walk=(Math.round(o.walk/(TAU/8))%8)*TAU/8;else q.fr=Math.floor(T*2.6+(o.ph||0))%2;q.bl=Math.floor(T*7+(o.ph||0)*9)%26===0;q.cold=Math.round((o.cold||0)*4)/4;q.noShadow=1;const w=Math.ceil(280*s),h=Math.ceil(170*s),an=(ANCHO[L.body]+16)*s,k='m'+lk(L)+s.toFixed(2)+JSON.stringify(q);
- const c=pieza(k,()=>hornear(w,h,s,140,152,g=>man(g,0,0,1,L,q)));const sh=o.cold>.4&&!calm?Math.floor(T*18)%2:0;if(!o.noShadow)R_('rgba(16,8,40,.4)',x-an,y-1,an*2,3);pon(c,x-140*s+sh,y-152*s-(o.air||0))}
+ const c=pieza(k,()=>hornear(w,h,s,140,152,g=>man(g,0,0,1,L,q),'#1a1030',s>.7?2:3));const sh=o.cold>.4&&!calm?Math.floor(T*18)%2:0;if(!o.noShadow)R_('rgba(16,8,40,.4)',x-an,y-1,an*2,3);pon(c,x-140*s+sh,y-152*s-(o.air||0))}
 const cara=(x,y,s,L,o={})=>{const q={...o,bl:Math.floor(T*7)%26===0};pon(pieza('m!'+lk(L)+s+JSON.stringify(q),()=>hornear(Math.ceil(76*s),Math.ceil(84*s),s,38,46,g=>head(g,L,q))),x-38*s,y-46*s)};
 const caja=(x,y)=>pon(pieza('caja',()=>hornear(17,17,.5,17,17,g=>crate(g,0,0,30))),x-8.5,y-8.5);
 
@@ -102,7 +102,7 @@ function drMapa(D){const r=$('card').firstElementChild.getBoundingClientRect(),s
 /* ---------- crear y llegada ---------- */
 function drCreate(){const par=mode==='equipo',m=$(par?'par':'make').getBoundingClientRect(),side=m.left>10,f=H/innerHeight,aw=side?m.left*f:W,ah=Math.round(side?H:m.top*f),gy=ah-(side?Math.round(H*.16):10),dos=par&&eq();cielo(.14,gy);cerros(0,T*2,gy,ah*.4,['#3d3274','#30276a'],['#7c78c0','#5d58a0']);cumbre(aw*(dos?.5:.2),gy,clamp(ah/150,.6,1.3),.2);R_('#4a4082',0,gy-3,W,H);for(let y=gy-3;y<ah;y+=2)R_('#574b92',0,y,W,1);
  const s=Math.round(clamp(Math.min((ah-34)/135,aw/(dos?200:130)),.45,1.3)*20)/20,x=aw*(dos?.27:.58);halo(dos?aw*.73:x,gy-58*s,62*s,'#ffe08a',.35);
- if(dos)gente(aw*.73,gy+3,s,eq(),{face:-1,ph:1,up:T%5<1?1:0});gente(x,gy+3,s,me(),{face:1,ph:0,up:!par&&T%6<1.1?1:0});if(!par&&nom())rot(nom(),clamp(x,nom().length*4+3,aw-nom().length*4-3),side?gy+17:Math.max(12,gy-150*s),'#ffe08a')}
+ if(dos)gente(aw*.73,gy+3,s,eq(),{face:-1,ph:1,up:T%5<1?1:0});{const vu=(T-(gente.v||-9))/1.1;gente(x,gy+3,s,me(),{face:1,ph:0,...(vu<1?{giro:gr(34)+Math.round(vu*12)*TAU/12}:{}),up:!par&&T%6<1.1&&vu>1?1:0})}if(!par&&nom())rot(nom(),clamp(x,nom().length*4+3,aw-nom().length*4-3),side?gy+17:Math.max(12,gy-150*s),'#ffe08a')}
 function drFin(){const r=$('card').firstElementChild.getBoundingClientRect(),side=innerWidth>innerHeight,h=Math.round(side?H*.82:Math.max(r.top/innerHeight*H,H*.24)),gy=h-14,W0=W;cielo(.95,gy);halo(W*.16,gy*.42,40,'#fff2b0',.4);disco('#fffdf0',W*.16,gy*.42,12);if(side)W=Math.round(r.left/innerWidth*W0);const W1=W;W=W0;cerros(0,10,gy,h*.3,['#c4a4cc','#a888b8'],['#fff4f4','#e0cce8']);R_('#c98f6c',0,gy-3,W,H);for(let i=0;i<30;i++)R_('#ba7f62',(i*47)%W,gy+(i*13)%14,4,1);W=W1;
  pon(pieza('domoG',()=>hornear(134,92,1,68,86,g=>dome(g,0,0,1.02,1))),W*(eq()?.72:.62)-60,gy-86);for(let i=0;i<Math.min(4,G.box);i++)caja(W*.43+i*9-(i>1?14:0),gy-5-(i>1?15:0));{const u=Math.floor(T*2)%2;if(eq())gente(W*.36,gy+3,.5,eq(),{face:-1,ph:1,up:u?0:1});gente(W*(eq()?.15:.22),gy+6,.55,me(),{up:u})}
  if(!calm)for(let i=0;i<24;i++)R_(['#ff7259','#ffc93d','#7cc8f5','#8fe08a'][i%4],(i*41+Math.sin(T+i)*6)%W,(i*23+T*26)%gy,2,2);W=W0}

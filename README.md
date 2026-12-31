@@ -25,7 +25,8 @@ npx http-server .
 | `intro.js` | Telón, gags y título |
 | `pista.js` | Rutas, obstáculos, física del auto y pista en perspectiva |
 | `juego.js` | Etapas, controles y puntaje |
-| `arte.js` | Dibujos, convertidos a pixeles al cargar |
+| `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
+| `arte.js` | Vehículos, edificios y objetos, convertidos a pixeles al cargar |
 | `musica.js` | Ocho temas originales, escritos nota por nota |
 
 Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
