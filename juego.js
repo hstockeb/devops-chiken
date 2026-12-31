@@ -14,8 +14,17 @@ hard=()=>G.usd?2:niv().b+(G.sueldo-5e5)/45e5*(G.dif===2?1:.7),vidas=()=>G.usd?1:
 let S=null,mode='create',freeze=0,trauma=0;
 
 /* ---------- sonido ---------- */
-let ac,eng,engG,snd=true;
-function audio(){try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();eng=ac.createOscillator();eng.type='sawtooth';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=240;engG=ac.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(ac.destination);eng.start();Musica.inicia(ac)}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+let ac,eng,engG,snd=true,mudo;
+/* iPhone: el interruptor de silencio calla Web Audio salvo que la pagina se declare "playback" (iOS 17+); en los anteriores lo logra un audio en silencio sonando de fondo */
+function canal(){try{if(navigator.audioSession){navigator.audioSession.type=snd?'playback':'ambient';return}
+ if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))return;
+ if(!mudo){const n=8e3,v=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8e3,true);v.setUint32(28,8e3,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+  mudo=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));mudo.loop=true;mudo.setAttribute('playsinline','')}
+ if(snd&&!document.hidden){if(mudo.paused)mudo.play().catch(()=>{})}else mudo.pause()}catch(e){}}
+/* el boton muestra lo que de verdad pasa: tachado si esta apagado o si el navegador tiene el audio detenido */
+const trabado=()=>!!ac&&ac.state!=='running';
+function pintaSon(){const on=snd&&!trabado();$('mute').setAttribute('aria-pressed',on);$('wav').style.display=on?'':'none';$('nowav').style.display=on?'none':''}
+function audio(){canal();try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();eng=ac.createOscillator();eng.type='sawtooth';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=240;engG=ac.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(ac.destination);eng.start();Musica.inicia(ac);if(!snd)Musica.volumen(0);ac.onstatechange=pintaSon}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
 function beep(f,d=.12,type='square',v=.06,to=f,w=0){if(!ac||!snd)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
 const motor=v=>{if(ac){engG.gain.setTargetAtTime(snd&&v>0?.02+.02*v:0,ac.currentTime,.1);eng.frequency.setTargetAtTime(42+v*70,ac.currentTime,.1)}};
 
@@ -82,7 +91,10 @@ const fresh=()=>Object.assign(G,{vid:vidas(),ganadas:0,rojos:0,oficina:0,min:375
 function home(){mode='create';enP=vuelve?PARTES.length-1:0;vuelve=1;G.stage=-1;for(const i of['hud','keys','bcar','say','card','par','intro','mini'])show(i,0);show('make',1);Musica.toca('crear');Musica.pide('crear').then(()=>Musica.pide('noche'));form()}
 $('emp').onclick=()=>tocaIntro();$('prac').onclick=()=>{audio();beep(520,.08);fresh();turno(2)};$('mx').onclick=()=>{audio();beep(300,.08);lista()};
 $('listo').onclick=()=>{audio();parte()};
-$('mute').onclick=()=>{snd=!snd;audio();Musica.volumen(snd?.5:0);$('mute').setAttribute('aria-pressed',snd);$('wav').style.display=snd?'':'none'};
+let eraT=false;$('mute').onpointerdown=()=>{eraT=trabado()};
+$('mute').onclick=()=>{if(!(eraT&&snd))snd=!snd;eraT=false;audio();Musica.volumen(snd?VOL:0);if(!snd)motor(0);pintaSon();beep(520,.08)};
+/* en iPhone solo soltar el dedo permite sonar, y una llamada o cambiar de app detiene el audio: cada toque lo revive */
+for(const t of['touchend','pointerup','click','keydown'])addEventListener(t,()=>{if(!ac||trabado()||mudo&&mudo.paused)audio()},{capture:true,passive:true});
 
 /* ---------- controles ---------- */
 function press(q,v){if(q==='a'&&G.stage===2){if(v&&S&&mode==='play'&&!$('ka').hidden){S.visor=S.visor?0:1;beep(260,.1)}return}key[q]=v;$('k'+q).classList.toggle('on',!!v)}
@@ -91,7 +103,7 @@ const fing={};cv.onpointerdown=e=>{if(mode==='intro')return tocaIntro();audio();
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const q=fing[e.pointerId];if(q){delete fing[e.pointerId];press(q,0)}});
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',' ':'a',ArrowUp:'a',w:'a',ArrowDown:'a',s:'a'};
 addEventListener('keydown',e=>{const q=KM[e.key];if(q&&mode==='play'){e.preventDefault();if(!e.repeat){audio();press(q,1)}}});addEventListener('keyup',e=>{const q=KM[e.key];if(q&&mode==='play')press(q,0)});
-addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{clearKeys();if(document.hidden){motor(0);ac&&ac.suspend()}else ac&&ac.resume().catch(()=>{})});
+addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{clearKeys();if(document.hidden){motor(0);ac&&ac.suspend().catch(()=>{});mudo&&mudo.pause()}else if(ac)audio()});addEventListener('pageshow',()=>ac&&audio());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- ciclo ---------- */

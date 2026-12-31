@@ -32,6 +32,7 @@ npx http-server .
 | `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
 | `arte.js` | Vehículos, edificios y objetos, convertidos a pixeles al cargar |
 | `musica.js` | Nueve temas originales, escritos nota por nota |
+| `musica/` | Los mismos temas ya grabados por `musica.js`, para que suenen al instante |
 
 Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
 

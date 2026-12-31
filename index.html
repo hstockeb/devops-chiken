@@ -36,13 +36,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 @media(min-width:760px),(orientation:landscape){.pan{left:auto;top:0;width:min(400px,54%);max-height:none;align-content:center;align-content:safe center}}
 
-#hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;pointer-events:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 68px 10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;pointer-events:none}
 #hud>*{background:rgba(28,21,56,.86);border-radius:10px}
 #clock{font-weight:800;font-size:22px;padding:8px 12px 3px;font-variant-numeric:tabular-nums}
 #mid{padding:7px 12px 9px;font-size:14px;font-weight:700;max-width:440px;width:100%;justify-self:center}
 #bar{height:8px;border-radius:4px;background:#54468a;margin-top:3px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--a)}
-#mute{pointer-events:auto;width:44px;height:44px;padding:10px}
+#mute{position:fixed;top:10px;right:12px;z-index:5;background:rgba(28,21,56,.86);border-radius:10px;width:44px;height:44px;padding:10px}
 #mute svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #say{position:fixed;left:50%;transform:translateX(-50%);top:78px;background:var(--ink);color:var(--n);font-weight:800;padding:9px 16px 5px;border-radius:10px;text-align:center;width:max-content;max-width:88%;pointer-events:none}
 
@@ -75,7 +75,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 #intro{position:fixed;left:0;right:0;bottom:0;padding:0 16px 30px;display:flex;justify-content:center;pointer-events:none}#intro .go{pointer-events:auto;min-width:170px}@media(orientation:landscape){#intro{justify-content:flex-end;padding-bottom:16px}}
 #intro{gap:10px}#prac{pointer-events:auto}
 /* minijuegos */
-#mini{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px}#mini header{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:rgba(28,21,56,.92);padding:8px 14px 10px;min-height:52px}#mini h1{font:400 13px/1.4 'Press Start 2P',monospace;color:#ffe08a;grid-column:2}#mx{width:44px;height:44px;background:#46387a;border-radius:10px;padding:9px;grid-row:1}#mx svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#mp{font-weight:800;font-size:15px;text-align:right;grid-column:3}#mb{grid-column:1/-1;height:8px;background:#54468a;border-radius:4px;overflow:hidden}#mb i{display:block;height:100%;background:#8fe08a}#mb.poco i{background:#ff7259}
+#mini{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px}#mini header{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:rgba(28,21,56,.92);padding:8px 68px 10px 14px;min-height:52px}#mini h1{font:400 13px/1.4 'Press Start 2P',monospace;color:#ffe08a;grid-column:2}#mx{width:44px;height:44px;background:#46387a;border-radius:10px;padding:9px;grid-row:1}#mx svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#mp{font-weight:800;font-size:15px;text-align:right;grid-column:3}#mb{grid-column:1/-1;height:8px;background:#54468a;border-radius:4px;overflow:hidden}#mb i{display:block;height:100%;background:#8fe08a}#mb.poco i{background:#ff7259}
 #mg{pointer-events:auto;display:grid;gap:10px;padding:14px 14px 18px;background:var(--n2);width:100%;overflow-y:auto;touch-action:pan-y}.lienzo #mg{background:none;pointer-events:none;justify-items:center}.lienzo #mg>*{pointer-events:auto}#mg:empty{display:none}#mg p{color:#e6dcf7;line-height:1.3}
 .tareas{display:grid;gap:7px}.tareas button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#41336f;border:3px solid #120b26;border-radius:14px;padding:5px 10px 5px 5px;font-weight:800}.tareas em{width:44px;height:44px;border-radius:9px;display:block;padding:9px}.tareas em svg{display:block;fill:none;stroke:#fff;stroke-width:2.200;stroke-linejoin:round;stroke-linecap:round}.es{display:flex;gap:2px}.es svg{width:20px;height:20px;fill:#6b5aa8}.es svg.si{fill:#ffc93d}.es.gr{justify-content:center}.es.gr svg{width:48px;height:48px}
 .ficha{background:var(--n2);padding:18px;display:grid;gap:10px;width:100%;max-width:460px;justify-self:center}.panel .ficha{padding:4px}.ficha h2{font-size:26px}.pie2{display:flex;gap:10px}.pie2 .go{flex:1}
@@ -99,6 +99,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 #tro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:15px;line-height:1.2;margin:0;padding:0;list-style:none}#tro li{display:flex;gap:8px;align-items:center;color:var(--dim)}#tro li.si{color:#ffe08a;font-weight:800}#tro svg{width:20px;height:20px;flex:none;fill:currentColor}
 @media(max-height:460px){#card{padding:8px 16px}#card>div{padding:12px 16px;gap:6px}#card dl{gap:1px 14px}#card .tot{padding-top:4px;font-size:20px}#btns button{min-height:44px;font-size:16px}#card p{font-size:15px}#keys button{height:64px}#card h2{font-size:26px}#say{top:66px}}
 @media(max-width:480px) and (orientation:portrait){.ops{gap:4px}.ops button:not(.sw){padding:3px 8px 0;font-size:14px}.row{grid-template-columns:66px minmax(0,1fr);gap:6px}.ops .sw{width:44px;margin-right:-1px}}
+@media(min-width:760px),(orientation:landscape){#make:not([hidden])~#mute,#par:not([hidden])~#mute{right:auto;left:12px}}
 </style>
 </head>
 <body>
@@ -107,7 +108,6 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 <div id="hud" hidden>
   <div id="clock"><span id="hora">06:15</span><span id="vid" role="img"></span></div>
   <div id="mid"><span id="obj"></span><div id="bar"><i></i></div></div>
-  <button id="mute" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
 </div>
 <div id="say" role="status" hidden></div>
 <div id="keys" hidden>
@@ -140,18 +140,19 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
   <div class="pie"><button class="alt" id="volver">Volver</button><button class="go" id="start">Salir a trabajar</button></div>
 </section>
 
+<button id="mute" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path id="nowav" style="display:none" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <section id="card" hidden><div><h2 id="ct"></h2><p id="cp"></p><span id="nm"></span><dl id="cd"></dl><ul id="tro" hidden></ul><div id="btns"></div></div></section>
 
-<script src="arte.js?v=9"></script>
-<script src="muneco.js?v=9"></script>
-<script src="musica.js?v=9"></script>
-<script src="trazado.js?v=9"></script>
-<script src="pista.js?v=9"></script>
-<script src="creador.js?v=9"></script>
-<script src="carga.js?v=9"></script>
-<script src="mapa.js?v=9"></script>
-<script src="mini.js?v=9"></script>
-<script src="intro.js?v=9"></script>
-<script src="juego.js?v=9"></script>
+<script src="arte.js?v=10"></script>
+<script src="muneco.js?v=10"></script>
+<script src="musica.js?v=10"></script>
+<script src="trazado.js?v=10"></script>
+<script src="pista.js?v=10"></script>
+<script src="creador.js?v=10"></script>
+<script src="carga.js?v=10"></script>
+<script src="mapa.js?v=10"></script>
+<script src="mini.js?v=10"></script>
+<script src="intro.js?v=10"></script>
+<script src="juego.js?v=10"></script>
 </body>
 </html>

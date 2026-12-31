@@ -1,6 +1,7 @@
 /* Musica original, escrita nota por nota. Cada tema se sintetiza una vez a 32 kHz (como el chip de audio de SNES) y queda en loop.
    Notacion de melodia: nota.duracion en semicorcheas, "-" es silencio, "|" separa compases de 16. */
 'use strict';
+const VOL=.75;
 const Musica=(()=>{
 const N={c:0,'c#':1,d:2,'d#':3,e:4,f:5,'f#':6,g:7,'g#':8,a:9,'a#':10,b:11};
 const midi=s=>{const m=/^([a-g]#?)(\d)$/.exec(s);return N[m[1]]+12*(+m[2]+1)},hz=m=>440*2**((m-69)/12);
@@ -68,9 +69,14 @@ async function sintetiza(id){const t=TEMAS[id],SR=32000,st=15/t.bpm,acs=t.ac.spl
  if(!t.una)for(const c of ch)for(let i=fin;i<R.length;i++)c[i-fin]+=c[i];/* la cola del eco vuelve al inicio: el loop no se corta */
  for(const c of ch)for(let i=0;i<fin;i++)mx=Math.max(mx,Math.abs(c[i]));const O=C.createBuffer(2,fin,SR);ch.forEach((c,i)=>{const d=O.getChannelData(i);for(let j=0;j<fin;j++)d[j]=c[j]*.8/mx});return O}
 let ctx,vol,act=null,quiere=null;const lista=new Map();
-const pide=id=>{let p=lista.get(id);if(p)lista.delete(id);else p=sintetiza(id).catch(e=>{console.warn('musica',e);return null});lista.set(id,p);if(lista.size>4)lista.delete(lista.keys().next().value);return p};
-return{TEMAS,notas,acorde,sintetiza,pide,
- inicia(c){if(ctx)return;ctx=c;vol=c.createGain();vol.gain.value=.5;vol.connect(c.destination);if(quiere){const q=quiere;quiere=null;this.toca(q)}},
- async toca(id){if(quiere===id)return;quiere=id;if(!ctx)return;const b=await pide(id);if(quiere!==id||!b)return;const t=ctx.currentTime;if(act){act.g.gain.setTargetAtTime(0,t,.14);act.s.stop(t+.9)}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=!TEMAS[id].una;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(TEMAS[id].una?.02:.25));s.connect(g);g.connect(vol);s.start();act={s,g}},
+/* cada tema viene ya grabado en musica/ (mismo sintetizador): armarlo en el telefono tardaba varios segundos en silencio. Si el archivo no llega, se sintetiza aqui.
+   El archivo trae .2 s de mas a cada lado y se repite por dentro, asi el relleno del mp3 no corta el loop */
+const MAR=.2,crudos=new Map(),dura=id=>TEMAS[id].ac.split(' ').length*240/TEMAS[id].bpm;
+const baja=id=>{let p=crudos.get(id);if(!p){p=fetch('musica/'+id+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});crudos.set(id,p);p.catch(()=>crudos.delete(id))}return p};
+const archivo=async id=>{const d=(await baja(id)).slice(0),b=await new Promise((s,n)=>{const p=ctx.decodeAudioData(d,s,n);p&&p.catch&&p.catch(n)});if(!TEMAS[id].una)b.vuelta=[MAR,MAR+dura(id)];return b};
+const pide=id=>{if(!ctx)return baja(id).catch(()=>{});let p=lista.get(id);if(p)lista.delete(id);else p=archivo(id).catch(()=>sintetiza(id)).catch(e=>{console.warn('musica',e);return null});lista.set(id,p);if(lista.size>4)lista.delete(lista.keys().next().value);return p};
+return{TEMAS,notas,acorde,sintetiza,pide,archivo,dura,
+ inicia(c){if(ctx)return;ctx=c;vol=c.createGain();vol.gain.value=VOL;vol.connect(c.destination);if(quiere){const q=quiere;quiere=null;this.toca(q)}},
+ async toca(id){if(quiere===id)return;quiere=id;if(!ctx)return;const b=await pide(id);if(!b){lista.delete(id);if(quiere===id)quiere=null;return}if(quiere!==id)return;const t=ctx.currentTime;if(act){act.g.gain.setTargetAtTime(0,t,.14);act.s.stop(t+.9)}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=!TEMAS[id].una;if(b.vuelta){s.loopStart=b.vuelta[0];s.loopEnd=b.vuelta[1]}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(TEMAS[id].una?.02:.25));s.connect(g);g.connect(vol);s.start(0,b.vuelta?b.vuelta[0]:0);act={s,g}},
  ritmo(r){if(act)act.s.playbackRate.setTargetAtTime(r,ctx.currentTime,.2)},
  volumen(v){if(ctx)vol.gain.setTargetAtTime(v,ctx.currentTime,.05)}}})();
