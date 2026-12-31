@@ -22,8 +22,10 @@ npx http-server .
 |---|---|
 | `index.html` | Pantallas, botones y estilos |
 | `creador.js` | Creador de personaje y elección de compañero |
+| `mapa.js` | Mapa de etapas con relieve |
 | `carga.js` | Rompecabezas para cargar la camioneta |
 | `intro.js` | Telón, gags y título |
+| `trazado.js` | Curvas, pendientes y densidad de casas de las dos rutas, a otra escala |
 | `pista.js` | Rutas, obstáculos, física del auto y pista en perspectiva |
 | `juego.js` | Etapas, controles y puntaje |
 | `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
@@ -31,3 +33,10 @@ npx http-server .
 | `musica.js` | Ocho temas originales, escritos nota por nota |
 
 Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
+
+## Datos de las rutas
+
+La forma de las rutas se convirtió una sola vez desde datos abiertos. El juego guarda solo curvas y pendientes, sin coordenadas, y no consulta mapas al jugar. La subida une cinco trozos de un camino mucho más largo.
+
+- Calles y casas: © OpenStreetMap contributors, bajo [ODbL](https://www.openstreetmap.org/copyright), mediante Overture Maps Foundation.
+- Alturas: Terrain Tiles de Mapzen, con SRTM y GMTED2010 de USGS y ETOPO1 de NOAA.

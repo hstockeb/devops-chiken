@@ -65,7 +65,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 #hud>*,#say,#card>div,#keys button,.go,.alt,.ops button:not(.sw){border-radius:0!important;clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
 #keys button,.go{box-shadow:inset 0 -6px 0 rgba(40,20,70,.3),inset 0 3px 0 rgba(255,255,255,.55)!important}
 .go:focus-visible,.alt:focus-visible,.ops button:not(.sw):focus-visible{outline:0;box-shadow:inset 0 0 0 3px #fff!important}
-#obj{display:flex;gap:10px;white-space:nowrap}#obj b{margin-left:auto;color:#ffe08a}#obj b::before{content:"";display:inline-block;width:9px;height:11px;margin-right:5px;background:#ffc93d;border:2px solid #b8791e;vertical-align:-1px}
+#obj{display:flex;gap:10px;white-space:nowrap}#obj span{flex:1;overflow:hidden;text-overflow:ellipsis}#obj .cj::before{background:#d9a063!important;border-color:#7a4a22!important;width:11px!important}#obj b{color:#ffe08a}#obj b::before{content:"";display:inline-block;width:9px;height:11px;margin-right:5px;background:#ffc93d;border:2px solid #b8791e;vertical-align:-1px}
 #hora.al{color:#ff9ab0}#clock{display:grid;gap:3px;justify-items:center;line-height:1.1}#vid{display:flex;gap:1px;height:12px}#vid i{width:11px;height:10px;background:#ff6b85;clip-path:polygon(10% 0,40% 0,40% 20%,60% 20%,60% 0,90% 0,90% 20%,100% 20%,100% 50%,80% 50%,80% 70%,60% 70%,60% 100%,40% 100%,40% 70%,20% 70%,20% 50%,0 50%,0 20%,10% 20%)}
 .txt{font:inherit;color:var(--ink);background:#41336f;border:0;height:44px;padding:3px 12px 0;width:100%;user-select:text;-webkit-user-select:text}.txt::placeholder{color:#a99cc9}.txt:focus{outline:3px solid #fff;outline-offset:-3px}.row>label{color:var(--dim);font-size:15px}#o-mon{margin-left:auto}
 .pie{display:flex;gap:10px;position:sticky;bottom:0;z-index:1;background:var(--n2);padding:8px 0 14px}.pie .go{flex:1;padding-left:12px;padding-right:12px}#nm:empty,#cp:empty{display:none}
@@ -127,13 +127,15 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a)}
 
 <section id="card" hidden><div><h2 id="ct"></h2><p id="cp"></p><span id="nm"></span><dl id="cd"></dl><ul id="tro" hidden></ul><div id="btns"></div></div></section>
 
-<script src="arte.js?v=7"></script>
-<script src="muneco.js?v=7"></script>
-<script src="musica.js?v=7"></script>
-<script src="pista.js?v=7"></script>
-<script src="creador.js?v=7"></script>
-<script src="carga.js?v=7"></script>
-<script src="intro.js?v=7"></script>
-<script src="juego.js?v=7"></script>
+<script src="arte.js?v=8"></script>
+<script src="muneco.js?v=8"></script>
+<script src="musica.js?v=8"></script>
+<script src="trazado.js?v=8"></script>
+<script src="pista.js?v=8"></script>
+<script src="creador.js?v=8"></script>
+<script src="carga.js?v=8"></script>
+<script src="mapa.js?v=8"></script>
+<script src="intro.js?v=8"></script>
+<script src="juego.js?v=8"></script>
 </body>
 </html>

@@ -2,24 +2,24 @@
 'use strict';
 const SL=200,R=1100,ZP=1500,ND=122,VM=9400,INI=375,META=390;/* 6:15 y 6:30 en minutos */
 let Q=1,KX=80,HP=140,BB=.07;
-/* k = tipo de suelo: 0 ciudad, 1 campo, 2 montaña con quebrada, 3 cerro seco, 4 barrio, 5 embalse, 6 camino de tierra; c = curva, h = altura de las lomas, s = subida pareja */
-const RUTAS=[{n:2700,tr:[{a:0,nm:'Parcelas del Cactus',k:1,c:1.7,f:105,h:.8},{a:.17,nm:'Av. Curva Loca',k:3,c:8,f:40,h:1.2,s:.004},{a:.36,nm:'Ruta del Cóndor',k:1,c:1.3,f:160,h:1.1},{a:.62,nm:'Barrio Bravo',k:4,c:4.6,f:50,h:.6},{a:.82,nm:'Av. Paltas',k:0,c:1.8,f:90,h:.7}]},
- {n:4200,tr:[{a:0,nm:'Ciudad',k:0,c:1.7,f:110,h:.7},{a:.15,nm:'Valle Lechuga',k:1,c:2.6,f:95,h:1.1},{a:.34,nm:'Embalse El Charco',k:5,c:3.6,f:75,h:.9,s:.003},{a:.56,nm:'Cuesta del Zorro',k:2,c:6.5,f:50,h:1.2,s:.012},{a:.76,nm:'Camino de Tierra',k:6,c:5,f:62,h:1.4,s:.009}]}];
+/* las curvas y pendientes vienen de trazado.js. k = tipo de suelo: 0 ciudad, 1 campo, 2 montaña con quebrada, 3 cerro seco, 4 barrio, 5 embalse, 6 camino de tierra; c = curva, h = altura de las lomas, s = subida pareja */
+const RUTAS=[{n:2700,tr:[{a:0,nm:'Parcelas del Cactus',k:1,c:1.7,f:105,h:.8},{a:.095,nm:'Av. Curva Loca',k:3,c:8,f:40,h:1.2,s:.004},{a:.32,nm:'Ruta del Cóndor',k:1,c:1.3,f:160,h:1.1},{a:.62,nm:'Barrio Bravo',k:4,c:4.6,f:50,h:.6},{a:.82,nm:'Av. Paltas',k:0,c:1.8,f:90,h:.7}]},
+ {n:4200,tr:[{a:0,nm:'Ciudad',k:0,c:1.7,f:110,h:.7},{a:.15,nm:'Valle Lechuga',k:1,c:2.6,f:95,h:1.1},{a:.34,nm:'Embalse',k:5,c:3.6,f:75,h:.9,s:.003},{a:.56,nm:'Cuesta del Zorro',k:2,c:6.5,f:50,h:1.2,s:.012},{a:.76,nm:'Camino de Tierra',k:6,c:5,f:62,h:1.4,s:.009}]}];
 /* pared de cerro a cada lado (izquierda, derecha), en anchos de pista */
 const PARED={2:[1.5,0],3:[.55,.35],5:[1.05,0],6:[1.1,.42]};
 const PAL=['#625f80','#5b5878','#726e8c','#fff6ee','#ffc93d','#e0463f','#fff6ee','#a7a2c4','#9893b8','#74b04a','#67a545','#ffe98a','#d3a874','#c39660','#c98f6c','#bd8365','#e3b48c','#8a6fa0','#7f679a','#9ac355','#5c9440','#6f6570','#686069','#231c3a','#57526a','#504b62','#8d8496','#81788c','#4a8fd0','#4286c6','#d8f2ff','#d9b890','#c9a078','#bf956d','#a67d5a'].map(rgb),NC=PAL.length,NF=20,NL=4,LUT=new Uint32Array(NC*NF*NL);
 let img,buf,offA=new Float32Array(ND+2);
-const LETRERO={'Av. Curva Loca':'s5','Ruta del Cóndor':'s6','Av. Paltas':'s7','Barrio Bravo':'s8','Valle Lechuga':'s2','Embalse El Charco':'s10','Cuesta del Zorro':'s3','Camino de Tierra':'s11'};
+const LETRERO={'Av. Curva Loca':'s5','Ruta del Cóndor':'s6','Av. Paltas':'s7','Barrio Bravo':'s8','Valle Lechuga':'s2','Embalse':'s10','Cuesta del Zorro':'s3','Camino de Tierra':'s11'};
 function drive(up){const RT=RUTAS[up?1:0],n=RT.n,seg=[],tr=RT.tr.map((t,i)=>({...t,i0:Math.round(t.a*n)})),zi=i=>{let z=0;while(z<tr.length-1&&i>=tr[z+1].i0)z++;return z};let c=0,e=0,pl=0,wl=0,wr=0;
- for(let i=0;i<n+ND+60;i++){const z=zi(i),t=tr[z],ob=i<60||i>n-60?0:Math.sin(i/t.f*Math.PI)*t.c*(Math.sin(i/t.f/2.7)>-.6?1:.25);c+=(ob-c)*.1;
+ for(let i=0;i<n+ND+60;i++){const z=zi(i),t=tr[z],ob=i>n-10?0:trazo(up,'c',i)/10*clamp((i-20)/60)*clamp((n-20-i)/60);c+=(ob-c)*.25;
   /* loma: seno largo; la pendiente cambia de a poco para que los rasantes no tapen lo que viene */
-  const quieto=i<50||i>n-70,om=TAU/150;pl+=((quieto?0:(t.h||0)*om*Math.cos(i*om*(1+.35*Math.sin(i/410)))+(t.s||0))-pl)*.05;e+=pl;
+  const quieto=i<50||i>n-70,om=TAU/150;pl+=((quieto?0:(t.h||0)*.4*om*Math.cos(i*om*(1+.35*Math.sin(i/410)))+trazo(up,'p',i)/1000)-pl)*.07;e+=pl;
   const w=PARED[t.k]||[0,0],q=.75+.25*Math.sin(i*.23)+.2*Math.sin(i*.071);wl+=((i>n-30?0:w[0]*q)-wl)*.12;wr+=((i>n-30?0:w[1]*q)-wr)*.12;seg.push({c,z,e,pl,wl,wr,sp:[]})}
  const D={up,n,seg,tr,pos:0,v:0,px:.5,vx:0,cars:[],next:2.2,inv:0,hit:0,bg:0,visor:0,vis:0,gl:0,turbo:0,fly:[],pop:[],told:{},done:0,cd:2.7,air:0,vy:0,der:0,esc:0,flash:0,pol:0,atr:7,lim:n*SL/VM/niv().vel*(1.5-.17*Math.min(1,hard()))*niv().t,tm:0};
  const put=(i,t,x)=>{i=Math.round(i);seg[i]&&seg[i].sp.push({t,x})},obj=(i,t,x,m)=>{i=Math.round(i);if(seg[i]&&!seg[i].hz&&!seg[i].lomo&&!seg[i].sem){seg[i].hz=t;seg[i].hx=x;seg[i].mv=m||0}},lado=()=>rnd()<.5?-1:1;
  for(let i=6;i<seg.length;i++){const k=tr[seg[i].z].k,near=i>n-60,c=seg[i].c;
   if(k===0){if(i%10===0&&!near)for(const sd of[-1,1])put(i,['ed1','ed2','ed3','ed4'][(i*7+(sd>0?3:0)+(i>>4))%4],sd*rnd(2.75,2.45));if(i%20===4){put(i,'farol',-1.24);put(i,'farolD',1.24)}if(i%30===14)put(i,'palmera',lado()*1.55)}
-  if(k===1){if(i%6===0)put(i,'cerca',i%12?1.6:-1.6);if(i%8===0)put(i,rnd()<.55?'alamo':'arbol',lado()*rnd(3.8,1.95));if(i%60===0)put(i,'casa',(i%120?-1:1)*2.6);if(i%34===10)put(i,'farol',-1.24);if(i%90===40)put(i,'fardo',lado()*2)}
+  if(k===1){if(i%6===0)put(i,'cerca',i%12?1.6:-1.6);if(i%8===0)put(i,rnd()<.55?'alamo':'arbol',lado()*rnd(3.8,1.95));if(i%20===0){const q=i/10,T_=TRAZO[up?1:0];if(rnd()<(+T_.i[q]||0)/3.4)put(i,'casa',-2.6);if(rnd()<(+T_.d[q]||0)/3.4)put(i+7,'casa',2.6)}if(i%34===10)put(i,'farol',-1.24);if(i%90===40)put(i,'fardo',lado()*2)}
   if(k===2){if(i%6===0&&i<n+20)put(i,'baranda',1.4);if(i%14===0)put(i,'cactus',-rnd(2.1,1.5));if(i%19===3)put(i,'roca',-rnd(1.8,1.45))}
   if(k===3){if(i%9===0)put(i,'cactus',lado()*rnd(3,1.6));if(i%26===0)put(i,'cerro',lado()*rnd(3.6,2.7));if(i%15===4)put(i,'roca',lado()*rnd(2.4,1.5));if(i%30===8)put(i,'farol',-1.24)}
   if(k===5){if(i%6===0)put(i,'baranda',1.4);if(i%11===0)put(i,'roca',-rnd(2.1,1.45));if(i%23===7)put(i,'penasco',rnd(4.6,2.6));if(i%17===3)put(i,'roca',rnd(1.75,1.6));if(i%60===20)put(i,'bote',rnd(4.2,2.8));if(i%40===9)put(i,'cactus',-rnd(2.1,1.6))}
@@ -97,7 +97,7 @@ function upDrive(D,dt){if(mode!=='play')return;const len=D.n*SL,p=clamp(D.pos/le
  else{const q=D.seg.slice(ip,ip+70).some(s=>s.sem&&s.rojo>0&&!s.ya);$('ka').classList.toggle('hot',q);if(G.min>META-4&&!D.told.ap){D.told.ap=1;say('¡Quedan 4 minutos!');Musica.ritmo(1.14)}if(G.min>=META&&p<1){G.min=META;tablero(D,p,tz);return muere('Son las 6:30 y todavía vas en camino. El jefe ya preguntó por ti.','¡Llegaste tarde!')}}
  tablero(D,p,tz);motor(fr?.1:.25+rs);
  if(p>=1){D.done=.01;motor(0);$('ka').hidden=true;$('keys').hidden=true;beep(520,.12);beep(660,.12,'square',.06,660,.12);beep(880,.3,'square',.06,880,.24);if(!D.up){G.oficina=G.min;const f=Math.floor(META-G.min);say(f>0?`¡Llegaste con ${f} min de sobra!`:'¡Llegaste justo a la hora!')}else say('¡Llegaste al observatorio!')}}
-const tablero=(D,p,t)=>hud((D.up?`${t.nm} · ${G.box} caja${G.box===1?'':'s'}`:t.nm)+` <b>${G.mon}</b>`,p,!D.up&&G.min>META-4);
+const tablero=(D,p,t)=>hud(`<span>${t.nm}</span>`+(D.up?`<b class="cj">${G.box}</b>`:'')+`<b>${G.mon}</b>`,p,!D.up&&G.min>META-4);
 
 /* ---------- dibujo ---------- */
 const nivel=n=>Math.round(clamp(n)*3);

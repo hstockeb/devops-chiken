@@ -228,3 +228,9 @@ const FAUNA={};for(const[n,f]of[['perro',perro],['caballo',caballo],['zorro',zor
 FAUNA.perro=perro(0);FAUNA.zorro=zorro(0);FAUNA.caballo=caballo(0);FAUNA.cabra=cabra(0);FAUNA.cabrera=cabrera(0);FAUNA.ofc=cabrera(1);Object.assign(DEF,FAUNA);
 /* caja suelta, tres cuartos */
 function crate(c,x,y,s){c.save();c.translate(x,y);c.scale(s/30,s/30);c.translate(0,.5);esculpe(c,cajaG(ID,12.600,'#d9a063',12.200,12.600),gr(24),{pit:.36});c.restore()}
+/* observatorio: cupula con ranura, base redonda y sala al lado; l = de noche (0) a dia (1) */
+function dome(c,x,y,s,l,open=1){const w=mix6('#7a70aa','#fff8f0',l),b=mix6('#665c98','#e6dff0',l),v=l<.6?'#ffd98a':'#6fa8d8';c.save();c.translate(x,y);c.scale(s,s);
+ esculpe(c,[Gr(0,(x,y,z,n)=>y<0?null:n[2]>.6&&Math.abs(x+48)<5&&Math.abs(y-15)<5?v:b,[Bx(-46,13,-4,16,13,14)],{id:1}),Gr(0,b,[Bx(-46,27,-4,17.500,1.500,15.500)],{id:2}),
+  Gr(0,(x,y,z)=>y<0||y>34?null:z>0&&Math.abs(x-9)<5.500&&y<18?mix6('#2c2350','#4a4078',l):w,[Ca([0,0,0],[0,34,0],29)],{id:3}),Gr(0,(x,y,z)=>Math.abs(y-35)<2.500?b:null,[El(0,35,0,34,20,34)],{id:4}),
+  Gr(0,(x,y,z)=>y<36?null:open&&z>-4&&Math.abs(x-8)<(Math.abs(Math.abs(x-8)-6)<.1?0:5.500)&&y<66?(l<.6?'#1a1238':'#2a1f52'):Math.abs(Math.atan2(x,z)*6%2.600)<.22?dk(w,.12):w,[El(0,36,0,32,32,32)],{id:5,g:.5}),
+  ...(open?[-1,1].map(q=>Gr(0,b,[Ca([8+q*6.500,40,30],[8+q*6,60,20],1.500),Ca([8+q*6,60,20],[8+q*5,67.500,2],1.500)],{id:6})):[])],gr(8),{pit:.12});c.restore()}
