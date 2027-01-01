@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 test('los dos suelos coinciden', async ({ page: p }) => {
   await p.goto('/'); await p.waitForTimeout(700);
   const d = await p.evaluate(() => {
-    if (!GPU.hay()) return null;
+    if (!GPU.hay()) return null; GPU.quieto = true; /* sin las luces extra, que solo existen en la tarjeta grafica */
     window.requestAnimationFrame = () => 0; const o = [];
     for (const [e, fs] of [[0, [.02, .2, .51, .73, .9]], [2, [.05, .225, .45, .6, .84, .95]]]) {
       go(e); $('btns').firstChild.click(); size(); S.cd = 0;

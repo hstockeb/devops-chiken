@@ -29,8 +29,8 @@ npx http-server .
 | `mini.js` | Los cinco minijuegos del turno |
 | `intro.js` | Telón, gags y título |
 | `trazado.js` | Curvas, pendientes y densidad de casas de las dos rutas, a otra escala |
-| `gpu.js` | El suelo de la pista, dibujado en la tarjeta gráfica (WebGL2) |
-| `pista.js` | Rutas, obstáculos, física del auto y pista en perspectiva |
+| `gpu.js` | El suelo de la pista, con sus luces y charcos, dibujado en la tarjeta gráfica (WebGL2) |
+| `pista.js` | Rutas, obstáculos, física del auto, fantasma, clima y pista en perspectiva |
 | `juego.js` | Etapas, controles y puntaje |
 | `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
 | `arte.js` | Vehículos, edificios y objetos, convertidos a pixeles al cargar |
