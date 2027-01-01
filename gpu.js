@@ -1,11 +1,11 @@
 /* Suelo de la pista en la tarjeta grafica: la misma cuenta que suelo() en pista.js, hecha por pixel en un shader.
    Si el telefono no tiene WebGL2, o si ahi resulta mas lento, queda la version de siempre. */
 'use strict';
-const GPU=(()=>{
-const VS=`#version 300 es
+const GPU = (() => {
+  const VS = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
-/* fila: 0=(U inicial, paso, distancia absoluta, niebla)  1=(tipo antes, tipo despues, borde, marcas)  2=(ancho de luz, fuerza, lado del atajo) */
-const FS=`#version 300 es
+  /* fila: 0=(U inicial, paso, distancia absoluta, niebla)  1=(tipo antes, tipo despues, borde, marcas)  2=(ancho de luz, fuerza, lado del atajo) */
+  const FS = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 uniform sampler2D fila,lut;uniform vec4 t;uniform float pX,mojado;uniform int nL;uniform vec4 Lp[16],Lc[16];uniform vec2 Ls[16];out vec4 o;
 const float B[16]=float[16](.5,8.5,2.5,10.5,12.5,4.5,14.5,6.5,3.5,11.5,1.5,9.5,15.5,7.5,13.5,5.5);
@@ -38,18 +38,108 @@ void main(){int x=int(gl_FragCoord.x),y=int(t.y)-1-int(gl_FragCoord.y);
    if(mojado>0.&&Lp[i].w>0.){float dy=(float(y)-Ls[i].y)/(t.y*.3);if(dy>0.&&dy<1.){float an=2.+Ls[i].x*(1.+dy),dx=abs(float(x)-Lc[i].w+float((azar(y>>1,int(t.z))&3)-1)*an*.16)/an;r+=Lc[i].rgb*floor(max(0.,1.-dx)*(1.-dy)*4.+by)/4.*pz*mojado*Lp[i].w;}}}
   r+=alb*su*lim;}
  o=vec4(r,1);}`;
-let cv,g,P={},hT,lT,ok=null,alto=0;
-function arma(){cv=document.createElement('canvas');g=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!g)return false;
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});
- const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS)){console.warn('suelo',g.getShaderInfoLog(h));return false}g.attachShader(p,h)}
- g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return false;g.useProgram(p);for(const n of['fila','lut','t','pX','mojado','nL','Lp','Lc','Ls'])P[n]=g.getUniformLocation(p,n);
- const tx=i=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);for(const q of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,q,g.NEAREST);for(const q of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);return t};
- hT=tx(0);lT=tx(1);g.uniform1i(P.fila,0);g.uniform1i(P.lut,1);g.bindVertexArray(g.createVertexArray());return true}
-const A=new Float32Array(64),C=new Float32Array(64),E2=new Float32Array(32);
-return{
- hay(){if(ok===null)try{ok=arma()}catch(e){ok=false}return ok},
- /* F: 12 numeros por fila; lut nueva solo cuando cambia la luz del dia */
- dibuja(F,w,h,y0,lut,nc,nl,nueva,nf,agua,pX,L=[],moj=0){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  g.viewport(0,0,w,h);g.activeTexture(g.TEXTURE0);if(alto!==h){alto=h;g.texImage2D(g.TEXTURE_2D,0,g.RGBA32F,3,h,0,g.RGBA,g.FLOAT,F)}else g.texSubImage2D(g.TEXTURE_2D,0,0,0,3,h,g.RGBA,g.FLOAT,F);
-  if(nueva){g.activeTexture(g.TEXTURE1);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,nc,nl,0,g.RGBA,g.UNSIGNED_BYTE,lut)}
-  g.uniform4f(P.t,w,h,agua,nf);g.uniform1f(P.pX,pX);L.forEach((l,i)=>{A.set([l.u,l.v,l.r,l.s],i*4);C.set([...l.c,l.x],i*4);E2.set([l.an,l.y],i*2)});g.uniform1i(P.nL,L.length);g.uniform1f(P.mojado,moj);if(L.length){g.uniform4fv(P.Lp,A);g.uniform4fv(P.Lc,C);g.uniform2fv(P.Ls,E2)}g.enable(g.SCISSOR_TEST);g.scissor(0,0,w,h-y0);g.drawArrays(g.TRIANGLES,0,3);return cv}}})();
+  let cv,
+    g,
+    P = {},
+    hT,
+    lT,
+    ok = null,
+    alto = 0;
+  function arma() {
+    cv = document.createElement('canvas');
+    g = cv.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance',
+    });
+    if (!g) return false;
+    cv.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      ok = false;
+    });
+    const p = g.createProgram();
+    for (const [t, s] of [
+      [g.VERTEX_SHADER, VS],
+      [g.FRAGMENT_SHADER, FS],
+    ]) {
+      const h = g.createShader(t);
+      g.shaderSource(h, s);
+      g.compileShader(h);
+      if (!g.getShaderParameter(h, g.COMPILE_STATUS)) {
+        console.warn('suelo', g.getShaderInfoLog(h));
+        return false;
+      }
+      g.attachShader(p, h);
+    }
+    g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) return false;
+    g.useProgram(p);
+    for (const n of ['fila', 'lut', 't', 'pX', 'mojado', 'nL', 'Lp', 'Lc', 'Ls']) P[n] = g.getUniformLocation(p, n);
+    const tx = i => {
+      const t = g.createTexture();
+      g.activeTexture(g.TEXTURE0 + i);
+      g.bindTexture(g.TEXTURE_2D, t);
+      for (const q of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, q, g.NEAREST);
+      for (const q of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, q, g.CLAMP_TO_EDGE);
+      return t;
+    };
+    hT = tx(0);
+    lT = tx(1);
+    g.uniform1i(P.fila, 0);
+    g.uniform1i(P.lut, 1);
+    g.bindVertexArray(g.createVertexArray());
+    return true;
+  }
+  const A = new Float32Array(64),
+    C = new Float32Array(64),
+    E2 = new Float32Array(32);
+  return {
+    hay() {
+      if (ok === null)
+        try {
+          ok = arma();
+        } catch (e) {
+          ok = false;
+        }
+      return ok;
+    },
+    /* F: 12 numeros por fila; lut nueva solo cuando cambia la luz del dia */
+    dibuja(F, w, h, y0, lut, nc, nl, nueva, nf, agua, pX, L = [], moj = 0) {
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      g.viewport(0, 0, w, h);
+      g.activeTexture(g.TEXTURE0);
+      if (alto !== h) {
+        alto = h;
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, 3, h, 0, g.RGBA, g.FLOAT, F);
+      } else g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, 3, h, g.RGBA, g.FLOAT, F);
+      if (nueva) {
+        g.activeTexture(g.TEXTURE1);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, nc, nl, 0, g.RGBA, g.UNSIGNED_BYTE, lut);
+      }
+      g.uniform4f(P.t, w, h, agua, nf);
+      g.uniform1f(P.pX, pX);
+      L.forEach((l, i) => {
+        A.set([l.u, l.v, l.r, l.s], i * 4);
+        C.set([...l.c, l.x], i * 4);
+        E2.set([l.an, l.y], i * 2);
+      });
+      g.uniform1i(P.nL, L.length);
+      g.uniform1f(P.mojado, moj);
+      if (L.length) {
+        g.uniform4fv(P.Lp, A);
+        g.uniform4fv(P.Lc, C);
+        g.uniform2fv(P.Ls, E2);
+      }
+      g.enable(g.SCISSOR_TEST);
+      g.scissor(0, 0, w, h - y0);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      return cv;
+    },
+  };
+})();
