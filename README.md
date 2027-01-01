@@ -27,14 +27,26 @@ npx http-server .
 | `mini.js` | Los cinco minijuegos del turno |
 | `intro.js` | Telón, gags y título |
 | `trazado.js` | Curvas, pendientes y densidad de casas de las dos rutas, a otra escala |
+| `gpu.js` | El suelo de la pista, dibujado en la tarjeta gráfica (WebGL2) |
 | `pista.js` | Rutas, obstáculos, física del auto y pista en perspectiva |
 | `juego.js` | Etapas, controles y puntaje |
 | `muneco.js` | Personajes y animales esculpidos con volumen: elipsoides y cápsulas, una sola luz y rampas de cinco tonos |
 | `arte.js` | Vehículos, edificios y objetos, convertidos a pixeles al cargar |
 | `musica.js` | Nueve temas originales, escritos nota por nota |
 | `musica/` | Los mismos temas ya grabados por `musica.js`, para que suenen al instante |
+| `sw.js`, `manifest.webmanifest`, `iconos/` | Para instalarlo en el teléfono y jugar sin internet |
+| `fuentes/` | Baloo 2, Pixelify Sans y Press Start 2P, con licencia SIL Open Font |
+| `pruebas/` | Pruebas automáticas con Playwright |
 
-Las tipografías vienen de Google Fonts; sin internet se usan las del sistema.
+Al publicar hay que subir el número `?v=N` en `index.html`: con eso cada teléfono recibe la versión nueva.
+
+## Pruebas
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
 
 Al llegar hay cinco tareas de turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y encontrar un baño libre. También se pueden practicar desde el título.
 

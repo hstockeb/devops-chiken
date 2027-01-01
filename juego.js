@@ -52,7 +52,11 @@ function cielo(l,hor){const s=skyC(l),n=26,h=Math.ceil(hor/n);for(let i=0;i<n;i+
  const a=1-ease(.15,.55,l);if(a>.05)for(const[x,y,r,p]of STARS)if(Math.sin(T*1.7+p)>-.7){X.globalAlpha=a;R_(p>3?'#fff':'#c9d4ff',x*W,y*hor*.9,r,r)}X.globalAlpha=1;return s}
 /* Q agranda el ruido para que los cerros mantengan su forma en alta resolucion */
 const ruido=(x,j)=>.5+.28*Math.sin(x*.031*(1+j*.6)+j*2)+.16*Math.sin(x*.083+j)+.08*Math.sin(x*.21+j*4)+.04*Math.sin(x*.61);
-function cerros(j,off,hor,h,cols,nieve){off=Math.round(off*Q);for(let x=0;x<W;x++){const v=ruido((x+off)/Q,j)*h,v2=ruido((x+off)/Q-4,j)*h,y=Math.round(hor-v),lit=v>v2-.15;X.fillStyle=lit?cols[0]:cols[1];X.fillRect(x,y,1,hor-y+1);if(nieve&&v>h*.6){X.fillStyle=lit?nieve[0]:nieve[1];X.fillRect(x,y,1,Math.round((v-h*.6)*.75)+((x+off)&1))}else if((x+off)%3===0){X.fillStyle=lit?cols[1]:cols[0];X.fillRect(x,y+3+((x*7+off*7)%9+9)%9,1,2)}}}
+/* la franja de cerros se dibuja una vez, 256 columnas mas ancha que la pantalla, y despues solo se corre */
+const franja={};function cerros(j,off,hor,h,cols,nieve){off=Math.round(off*Q);const k=[W,Q,h,hor|0,cols,nieve].join(),b=Math.floor(off/256)*256,al=Math.ceil(h)+3;let f=franja[j];
+ if(!f||f.k!==k||f.b!==b){const c=f?f.c:document.createElement('canvas');c.width=W+256;c.height=al;const g=c.getContext('2d'),R=(q,x,y,w,a)=>{g.fillStyle=q;g.fillRect(x,y,w,a)};f=franja[j]={k,b,c};
+  for(let x=0;x<W+256;x++){const v=ruido((x+b)/Q,j)*h,v2=ruido((x+b)/Q-4,j)*h,y=al-2-Math.round(v),lit=v>v2-.15;R(lit?cols[0]:cols[1],x,y,1,al-y);if(nieve&&v>h*.6)R(lit?nieve[0]:nieve[1],x,y,1,Math.round((v-h*.6)*.75)+((x+b)&1));else if((x+b)%3===0)R(lit?cols[1]:cols[0],x,y+3+((x*7+b*7)%9+9)%9,1,2)}}
+ X.drawImage(f.c,b-off,Math.round(hor)-al+2)}
 const cumbre=(x,hor,sz,l)=>{const b=Math.round(l*6)/6,z=Math.round(sz*12)/12,w=Math.round(170*z),h=Math.round(120*z);pon(pieza('cum'+b+z,()=>hornear(w,h,z,85,118,g=>{const a=mix('#3b3070','#b08a96',b),d=mix('#2a2158','#86647e',b),sn=mix('#8d86c8','#fff4ee',b);P(g,a,[[-84,2],[-60,-26],[-46,-40],[-30,-66],[-18,-74],[20,-74],[32,-58],[48,-44],[62,-22],[84,2]]);P(g,d,[[-84,2],[-60,-26],[-46,-40],[-30,-66],[-18,-74],[-4,-74],[-10,-52],[-24,-36],[-18,-18],[-34,2]]);P(g,d,[[20,-74],[28,-50],[22,-30],[34,-10],[30,2],[44,2],[40,-20],[34,-44]]);P(g,sn,[[-30,-66],[-18,-74],[20,-74],[30,-60],[18,-64],[10,-56],[0,-64],[-12,-56],[-18,-64]]);dome(g,0,-73,.56,b)})),x-w/2,hor-h+2)};
 
 /* ---------- carga ---------- */
@@ -76,11 +80,16 @@ function say(s){$('say').textContent=s;$('say').hidden=false;sayT=2.2}
 const show=(id,v)=>{$(id).hidden=!v};
 function card(t,p,nm,rows,tro,btns){$('ct').textContent=t;$('cp').textContent=p;$('nm').textContent=nm;$('cd').innerHTML=rows.map(r=>`<dt class="${r[2]||''}">${r[0]}</dt><dd class="${r[2]||''}">${r[1]}</dd>`).join('');show('cd',rows.length);show('tro',tro.length);$('tro').innerHTML=tro.map(r=>`<li class="${r[1]?'si':''}"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M2 0h6v1h2v3H9v1H7v1H6v2h2v2H2V8h2V6H3V5H1V4H0V1h2z"/></svg>${r[0]}</li>`).join('');
  $('btns').replaceChildren(...btns.map(b=>{const e=document.createElement('button');e.className=b[2]||'go';e.textContent=b[0];e.onclick=()=>{audio();beep(520,.08);b[1]()};return e}));show('card',1);$('btns').firstChild.focus({preventScroll:true})}
+/* la subida en curso queda guardada al empezar cada etapa: si se cierra la pagina, el titulo ofrece seguir */
+const PART='turno-partida',CAMPOS=['dif','con','usd','dolar','sueldo','min','box','tot','lost','hits','mon','cafe','vid','ganadas','rojos','oficina','falta','extra','sol','mini'];
+function guarda(i){try{if(i<1)return localStorage.removeItem(PART);localStorage.setItem(PART,JSON.stringify({i,g:Object.fromEntries(CAMPOS.map(k=>[k,G[k]]))}))}catch(e){}}
+function guardada(){try{const q=JSON.parse(localStorage.getItem(PART));return q&&q.i>0&&q.i<4&&q.g&&typeof q.g.min==='number'?q:null}catch(e){return null}}
+function sigue(){const q=guardada();if(!q)return;Object.assign(G,q.g);if(G.vid<1)G.vid=vidas();form();go(q.i)}
 function clearKeys(){key.l=key.r=key.a=0;for(const b of['kl','kr','ka'])$(b).classList.remove('on','hot')}
-function go(i){clearKeys();motor(0);G.stage=i;show('make',0);show('par',0);show('intro',0);show('mini',0);show('keys',0);show('bcar',0);show('say',0);show('hud',0);if(i>2)return turno();ck={min:G.min,box:G.box,lost:G.lost,hits:G.hits,mon:G.mon,cafe:G.cafe,vid:G.vid,ganadas:G.ganadas,rojos:G.rojos};S=null;MP={t:0};mode='card';const s=ST[i];Musica.toca(s.mu);Musica.pide(s.mu).then(()=>Musica.pide(['carga','ciudad','campo'][i]));
+function go(i){clearKeys();motor(0);G.stage=i;show('make',0);show('par',0);show('intro',0);show('mini',0);show('keys',0);show('bcar',0);show('say',0);show('hud',0);guarda(i);if(i>2)return turno();ck={min:G.min,box:G.box,lost:G.lost,hits:G.hits,mon:G.mon,cafe:G.cafe,vid:G.vid,ganadas:G.ganadas,rojos:G.rojos};S=null;MP={t:0};mode='card';const s=ST[i];Musica.toca(s.mu);Musica.pide(s.mu).then(()=>Musica.pide(['carga','ciudad','campo'][i]));
  card(s.t,s.p,'Música: '+(i===2?'Circuito ciudad, Camino de caballos y Cumbre al amanecer':Musica.TEMAS[s.mu].n)+(i!==1?'. Forma de las calles: © OpenStreetMap contributors':''),[],[],[[s.b,()=>{S=s.mk();show('card',0);mode='play';show('hud',1);show('keys',i!==1);show('bcar',i===1);if(i===1)cuenta(S);show('ka',!!s.ka);$('ka').textContent=s.ka||''}]])}
 function next(){go(G.stage+1)}
-function fin(){mode='fin';Musica.toca('llegada');const late=Math.max(0,Math.round(G.min-525)),s=sal(),fa=G.falta||0,ex=G.extra||0,df=s*Math.min(.3,fa*.04),de=s*ex*.05,dl=s*Math.min(.36,G.lost*.06),dt=s*Math.min(.2,late*.005),bm=s*.002*G.mon,es=estre(),be=s*es*.01,tot=s-dl-dt+bm-df+de+be,rec=!G.usd&&tot>G.mejor&&G.mejor>0;if(!G.usd)G.mejor=Math.max(G.mejor,tot);save();
+function fin(){mode='fin';guarda(0);Musica.toca('llegada');const late=Math.max(0,Math.round(G.min-525)),s=sal(),fa=G.falta||0,ex=G.extra||0,df=s*Math.min(.3,fa*.04),de=s*ex*.05,dl=s*Math.min(.36,G.lost*.06),dt=s*Math.min(.2,late*.005),bm=s*.002*G.mon,es=estre(),be=s*es*.01,tot=s-dl-dt+bm-df+de+be,rec=!G.usd&&tot>G.mejor&&G.mejor>0;if(!G.usd)G.mejor=Math.max(G.mejor,tot);save();
  const rows=[['Querías ganar',money(s)]];if(G.lost)rows.push([`Cajas perdidas: ${G.lost}`,'−'+money(dl)]);if(fa)rows.push([`Cajas que no subieron: ${fa}`,'−'+money(df)]);if(ex)rows.push([`Cajas extra: ${ex}`,'+'+money(de)]);if(late)rows.push([`Atraso: ${late} min`,'−'+money(dt)]);rows.push([`Monedas: ${G.mon}`,'+'+money(bm)]);if(es)rows.push([`Estrellas del turno: ${es}`,'+'+money(be)]);rows.push(['Te pagaron',money(tot),'tot']);
  const tr=[['Carga completa',!G.lost&&!fa],['Ni un rasguño',!G.hits],['A la hora',!late],['Visera rápida',!!G.sol],['Sin multas',!G.rojos],['Turno completo',hechos()===5&&JUEGOS.every(([k])=>G.mini[k]>0)]],n=tr.filter(x=>x[1]).length;
  card(n===6?'¡Subida perfecta!':nom()?`¡${nom()} llegó al observatorio!`:'¡Llegaste al observatorio!',rec?'¡Nuevo récord de sueldo!':n===6?'Los seis trofeos. Mañana a las 6:15 de nuevo.':'Mañana a las 6:15 hay revancha.',nomC()?'Subiste con '+nomC():'',rows,tr,[['Otra subida',()=>{fresh();go(0)}],['Cambiar personaje',()=>{fresh();home()},'alt']])}
@@ -89,7 +98,7 @@ function muere(p,tt='Sin vidas'){mode='muerto';Musica.ritmo(1);clearKeys();motor
  card(tt,p,'',[],[],[['Repetir etapa',()=>{Object.assign(G,ck,{vid:vidas()});go(i)}],...(G.dif&&!G.usd?[['Repetir más fácil',()=>{G.dif--;save();Object.assign(G,ck,{vid:vidas()});go(i)},'alt']]:[]),['Cambiar personaje o sueldo',()=>{fresh();home()},'alt']])}
 const fresh=()=>Object.assign(G,{vid:vidas(),ganadas:0,rojos:0,oficina:0,min:375,box:0,tot:0,lost:0,hits:0,falta:0,extra:0,mon:0,cafe:0,mini:null,sol:false});
 function home(){mode='create';enP=vuelve?PARTES.length-1:0;vuelve=1;G.stage=-1;for(const i of['hud','keys','bcar','say','card','par','intro','mini'])show(i,0);show('make',1);Musica.toca('crear');Musica.pide('crear').then(()=>Musica.pide('noche'));form()}
-$('emp').onclick=()=>tocaIntro();$('prac').onclick=()=>{audio();beep(520,.08);fresh();turno(2)};$('mx').onclick=()=>{audio();beep(300,.08);lista()};
+$('emp').onclick=()=>tocaIntro();$('sigue').onclick=()=>{audio();beep(520,.08);show('intro',0);sigue()};$('prac').onclick=()=>{audio();beep(520,.08);fresh();turno(2)};$('mx').onclick=()=>{audio();beep(300,.08);lista()};
 $('listo').onclick=()=>{audio();parte()};
 let eraT=false;$('mute').onpointerdown=()=>{eraT=trabado()};
 $('mute').onclick=()=>{if(!(eraT&&snd))snd=!snd;eraT=false;audio();Musica.volumen(snd?VOL:0);if(!snd)motor(0);pintaSon();beep(520,.08)};
@@ -107,20 +116,23 @@ addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- ciclo ---------- */
-let modoAlto=null;
+let modoAlto=null,ahorro=0;const ritmos=[];
+/* si el aparato no alcanza a dibujar la pista con soltura, se baja un poco la resolucion (dos pasos como maximo) */
+function cuida(ms){if(mode!=='play'||G.stage===1||!S||S.cd>0||document.hidden){ritmos.length=0;return}ritmos.push(ms);if(ritmos.length<120)return;const m=ritmos.sort((a,b)=>a-b)[60];ritmos.length=0;if(m>30&&ahorro<2){ahorro++;size()}}
 /* la carrera usa pixeles de la mitad del tamaño; el resto del juego mantiene los grandes */
-function size(){const d=devicePixelRatio||1,w=innerWidth,h=innerHeight,alto=mode==='play'||mode==='muerto'||mode==='card'||mode==='mini',g=Math.max(1,Math.round(Math.min(w/190,h/178)*d)),f=Math.max(1,Math.round(g/2));modoAlto=alto;const k0=w+'x'+h+'x'+d;if(size.k!==k0){for(const k in horno)delete horno[k];size.k=k0}
+function size(){const d=devicePixelRatio||1,w=innerWidth,h=innerHeight,alto=mode==='play'||mode==='muerto'||mode==='card'||mode==='mini',g=Math.max(1,Math.round(Math.min(w/190,h/178)*d)),f=Math.max(1,Math.round(g/2))+ahorro;modoAlto=alto;const k0=w+'x'+h+'x'+d+'x'+ahorro;if(size.k!==k0){for(const k in horno)delete horno[k];size.k=k0}
  PX=alto?f:g;Q=alto?g/f:1;QR=g/f;W=Math.ceil(w*d/PX);H=Math.ceil(h*d/PX);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}cv.style.width=W*PX/d+'px';cv.style.height=H*PX/d+'px';X.imageSmoothingEnabled=false;
  HP=.38*H;KX=Math.min(.42*W,.36*H);BB=KX/R;BASE=BB/Q;mapa=null;img=null;$('say').style.top=Math.max(72,h*.03)+40*g/d+6+'px'}
 const ajusta=()=>{if((mode==='play'||mode==='muerto'||mode==='card'||mode==='mini')!==modoAlto)size()};
 addEventListener('resize',size);
 function tick(dt){T+=dt;trauma=Math.max(0,trauma-dt*1.5);if(sayT>0&&(sayT-=dt)<=0)show('say',0);if(MP)MP.t+=dt;if(mode==='intro')upIntro(dt);if(mode==='mini')upMini(dt);if(freeze>0){freeze-=dt;return}if(mode==='play')ST[G.stage].up(S,dt)}
-function draw(){ajusta();const q=calm?0:trauma*trauma*6*Q;X.setTransform(1,0,0,1,Math.round(Math.sin(T*71)*q),Math.round(Math.sin(T*57)*q));if(mode==='intro')drIntro();else if(mode==='create'||mode==='equipo')drCreate();else if(mode==='fin')drFin();else if(mode==='mini')drMini();else if(mode==='card')drMapa(MP);else{ST[G.stage].dr(S);if(mode==='muerto'){X.globalAlpha=.55;R_('#1a1030',0,0,W,H);X.globalAlpha=1}}}
+function draw(){ajusta();const q=calm?0:trauma*trauma*6*Q;X.setTransform(1,0,0,1,Math.round(Math.sin(T*71)*q),Math.round(Math.sin(T*57)*q));if(mode==='intro')drIntro();else if(mode==='create'||mode==='equipo')drCreate();else if(mode==='fin')drFin();else if(mode==='mini')drMini();else if(mode==='card')drMapa(MP);else{const t0=performance.now();ST[G.stage].dr(S);if(mode==='play'&&G.stage!==1)mide(performance.now()-t0);if(mode==='muerto'){X.globalAlpha=.55;R_('#1a1030',0,0,W,H);X.globalAlpha=1}}}
 /* mientras se lee la tarjeta se hornean los dibujos de la etapa que viene */
 const cola=[];function adelanta(){if(mode!=='card')return;if(!cola.length&&!MP.q){MP.q=1;if(G.stage!==1)for(const t in DEF)for(const b of G.stage===2?[3,1,2,0]:[3,1])cola.push([t,b]);if(G.stage!==1)for(let q=-3;q<4;q++)cola.push([null,q])}const t0=performance.now();while(cola.length&&performance.now()-t0<7){const j=cola.shift();j[0]?spr(j[0],j[1],QR):yoPieza({up:G.stage===2},j[1],1,0)}}
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;tick(dt);draw();adelanta();requestAnimationFrame(loop)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);cuida(t-last);last=t;tick(dt);draw();adelanta();requestAnimationFrame(loop)}
 function boot(d){d=d||{};if(d.G)Object.assign(G,d.G);size();if(G.stage>=0){form();go(G.stage)}else intro();requestAnimationFrame(loop);if(document.fonts)Promise.all([document.fonts.load('8px "Press Start 2P"'),document.fonts.load('700 20px "Pixelify Sans"')]).then(()=>{for(const k in horno)delete horno[k];mapa=null}).catch(()=>{})}
 iniciaCreador();
+if('serviceWorker'in navigator&&/github\.io$|^localhost$|^127\./.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js'+VER).catch(()=>{}));
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({G:{...G,...(G.stage>=0&&G.stage<3?ck:{})}}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);

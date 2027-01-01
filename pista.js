@@ -111,9 +111,11 @@ let filaZ,filaY=0;const tapa=new Float32Array(ND+3);
 function relieve(D,b,fr,hor,yz){if(!filaZ||filaZ.length!==H)filaZ=new Float32Array(H);filaZ.fill(0);let my=H,z0=HP*ZP/(H-hor)*.5,y0=1e4;const e0=D.eC;
  for(let i=0;i<=ND;i++){const z=(i-fr)*SL;tapa[i]=my;if(z<=z0)continue;const y=yz(z);if(i===0||y0===1e4){y0=yz(z0)}if(y<my){const a=Math.max(0,Math.ceil(y)),q=Math.min(my,H)-1;for(let r=Math.floor(q);r>=a;r--){const t=clamp((y0-r)/(y0-y||1));filaZ[r]=1/lerp(1/z0,1/z,t)}my=Math.min(my,a)}z0=z;y0=y}
  tapa[ND+1]=tapa[ND+2]=my;const he=1-(D.seg[b+ND].e-e0);for(let r=my-1;r>hor;r--)filaZ[r]=HP*he*ZP/(r-hor);filaY=clamp(Math.min(my,he>0?hor+1:my),0,H-1)|0}
-function suelo(D,l,n,pX,pY){const w=W,h=H;if(!img||img.width!==w||img.height!==h){img=X.createImageData(w,h);buf=new Uint32Array(img.data.buffer)}
+let lutK='',lutB=null,lutN=0,filas=null,motorS='';/* motorS: 'g' tarjeta grafica, 'c' procesador; se elige midiendo en la cuenta regresiva */
+function paleta(l,n){l=Math.round(l*160)/160;n=Math.round(n*160)/160;const k=l+'_'+n;if(k===lutK)return;lutK=k;lutN++;
  const far=mixA(rgb('#33286c'),rgb('#f4c3aa'),l),nt=rgb('#110b3a'),lz=rgb('#ffe2a0');
- for(let v=0;v<NL;v++)for(let f=0;f<NF;f++){const fg=(f/(NF-1))**1.5*.88,a=v/(NL-1);for(let c=0;c<NC;c++)LUT[(v*NF+f)*NC+c]=full(mixA(mixA(mixA(PAL[c],nt,n*lerp(.64,.12,a)),lz,n*.16*a),far,fg*(1-.35*a)))}
+ for(let v=0;v<NL;v++)for(let f=0;f<NF;f++){const fg=(f/(NF-1))**1.5*.88,a=v/(NL-1);for(let c=0;c<NC;c++)LUT[(v*NF+f)*NC+c]=full(mixA(mixA(mixA(PAL[c],nt,n*lerp(.64,.12,a)),lz,n*.16*a),far,fg*(1-.35*a)))}}
+function suelo(D,l,n,pX,pY){paleta(l,n);if(motorS!=='c'&&GPU.hay())return sueloG(D,pX,pY);const w=W,h=H;if(!img||img.width!==w||img.height!==h){img=X.createImageData(w,h);buf=new Uint32Array(img.data.buffer)}
  const tr=D.tr,kd=q=>{let z=0;while(z<tr.length-1&&q>=tr[z+1].i0)z++;return tr[z].k},cx=D.px*R*.8,hor=H*.42,ry=pY,m=D.pos/SL,mf=m%1,agua=Math.floor(T*3);let o=filaY*w;
  for(let y=filaY;y<h;y++){const z=filaZ[y]||ND*SL,si=m+Math.min(ND,z/SL),ii=Math.min(ND,z/SL+mf),i0=ii|0,of=lerp(offA[i0],offA[Math.min(ND+1,i0+1)],ii-i0),kx=KX*ZP/z/R,V=D.pos+z,fq=Math.min(NF-1.01,z/(ND*SL)*NF),fi=fq|0,ff=fq-fi;
   const s=D.seg[Math.min(D.seg.length-1,si|0)],lomo=s.lomo&&z<ND*SL,paso=s.sem&&z<ND*SL,ka=kd(si-12),kb=kd(si+12),dif=ka!==kb,v4=Math.floor(V/400)&1,v3=Math.floor(V/300)&1,v2=Math.floor(V/200)&1,v1=Math.floor(V/60),fin=z<7000,gap=V%1200<640,cl=clamp((9000-z)/5000),cw=y<ry&&cl>0?H*.03+(ry-y)/(ry-hor)*H*.15:0,dU=1/kx;
@@ -132,6 +134,16 @@ function suelo(D,l,n,pX,pY){const w=W,h=H;if(!img||img.width!==w||img.height!==h
    let li=fi+(ff>by?1:0);if(cw){const dx=x-pX,a=(dx<0?-dx:dx)/cw;if(a<1.25){const g=(1.25-a)*3.2*cl;li+=NF*Math.min(3,(g>3?3:g)+by|0)}}
    buf[o++]=LUT[li*NC+c]}}
  X.putImageData(img,0,0,0,filaY,w,h-filaY)}
+/* lo que cambia por fila se calcula aqui; lo que cambia por pixel lo hace gpu.js */
+function sueloG(D,pX,pY){const w=W,h=H,tr=D.tr,cx=D.px*R*.8,hor=H*.42,ry=pY,m=D.pos/SL,mf=m%1,zk=q=>{let z=0;while(z<tr.length-1&&q>=tr[z+1].i0)z++;return z};if(!filas||filas.length!==h*12)filas=new Float32Array(h*12);
+ for(let y=filaY,o=filaY*12;y<h;y++,o+=12){const z=filaZ[y]||ND*SL,si=m+Math.min(ND,z/SL),ii=Math.min(ND,z/SL+mf),i0=ii|0,of=lerp(offA[i0],offA[Math.min(ND+1,i0+1)],ii-i0),kx=KX*ZP/z/R,s=D.seg[Math.min(D.seg.length-1,si|0)],lej=z>=ND*SL,a=zk(si-12),b=zk(si+12),cl=clamp((9000-z)/5000);
+  filas[o]=-w/2/kx+cx-of;filas[o+1]=1/kx;filas[o+2]=D.pos+z;filas[o+3]=Math.min(NF-1.01,z/(ND*SL)*NF);
+  filas[o+4]=tr[a].k;filas[o+5]=tr[b].k;filas[o+6]=a===b?99:tr[b].i0-si;filas[o+7]=(z<7000?1:0)+(s.lomo&&!lej?2:0)+(s.sem&&!lej?4:0);
+  filas[o+8]=y<ry&&cl>0?H*.03+(ry-y)/(ry-hor)*H*.15:0;filas[o+9]=cl}
+ if(!lutB)lutB=new Uint8Array(LUT.buffer);const c=GPU.dibuja(filas,w,h,filaY,lutB,NC,NF*NL,sueloG.n!==lutN,NF,Math.floor(T*3),pX);sueloG.n=lutN;X.drawImage(c,0,filaY,w,h-filaY,0,filaY,w,h-filaY)}
+/* los primeros cuadros de la cuenta regresiva prueban los dos caminos y queda el mas rapido en este aparato */
+const prueba={n:0,g:[],c:[]};
+function mide(ms){if(motorS&&prueba.n>=48)return;const p=prueba,k=p.n<24?'g':'c';if(p.n%24>7)p[k].push(ms);p.n++;if(p.n<48){motorS=p.n<24?'g':'c';return}const md=a=>a.sort((x,y)=>x-y)[a.length>>1];motorS=GPU.hay()&&md(p.g)<=md(p.c)?'g':'c'}
 function fondo(l,hor){const s=skyC(l),g=X.createLinearGradient(0,0,0,hor);s.forEach((c,i)=>g.addColorStop(i/2,lisa(c)));X.fillStyle=g;X.fillRect(0,0,W,H);
  const a=1-ease(.15,.55,l);if(a>.05){for(const[x,y,r,p]of STARS){X.globalAlpha=a*(.55+.45*Math.sin(T*1.7+p));R_(p>3?'#fff':'#c9d4ff',x*W,y*hor*.9,r,r);if(r===2)luz(x*W+1,y*hor*.9+1,7,'#c9d4ff',a*.5)}X.globalAlpha=1}
  for(let j=0;j<3;j++){const yy=hor*(.5+j*.16),v=(T*(2+j)+j*170)%(W+260)-130;X.globalAlpha=.1+.18*l;R_(lisa(s[2]),v-70,yy,140,3*Q/2);R_(lisa(s[2]),v-40,yy-3,86,3);X.globalAlpha=1}}
@@ -139,9 +151,10 @@ function drDrive(D){const p=clamp(D.pos/(D.n*SL)),l=D.up?ease(.05,.95,p):.05+.1*
  fondo(l,hor);const A=1-l/.4;if(A>0){const mx=W*.82,my=hor*.46;X.globalAlpha=clamp(A*2);disco('#fff3d6',mx,my,9*Q);disco(lisa(mixA(skyC(l)[0],skyC(l)[1],.7)),mx-4*Q,my-3*Q,8*Q);X.globalAlpha=1;luz(mx,my,46*Q,'#fff3d6',.35*A)}
  const sx=W*.5-clamp(D.seg[Math.floor(D.pos/SL)+30].c*9,-34,34)*Q,sy=hor+8*Q-ease(.58,.8,p)*H*.13;
  if(D.up&&p>.52){luz(sx,sy,H*.42,'#ffc27a',.8);disco('#fff2b0',sx,sy,17*Q);disco('#fffdf0',sx,sy,14*Q)}
- cerros(0,D.bg*.4+90,hor,H*.13,[mix('#3d3274','#b49ac8',l),mix('#30276a','#9a80b4',l)],[mix('#7c78c0','#fff4f4',l),mix('#5d58a0','#d9c4e4',l)]);
+ const lc=Math.round(l*48)/48;
+ cerros(0,D.bg*.4+90,hor,H*.13,[mix('#3d3274','#b49ac8',lc),mix('#30276a','#9a80b4',lc)],[mix('#7c78c0','#fff4f4',lc),mix('#5d58a0','#d9c4e4',lc)]);
  cumbre(W*.25-clamp(D.bg*.1%60,-24,24)*Q,hor,(D.up?lerp(.45,1.35,p):.42)*Q,l);
- cerros(1,D.bg*.8+40,hor,H*.05,[mix('#2c2358','#94748c',l),mix('#221a4a','#7c5f7c',l)]);
+ cerros(1,D.bg*.8+40,hor,H*.05,[mix('#2c2358','#94748c',lc),mix('#221a4a','#7c5f7c',lc)]);
  const ca=D.up?1-ease(.2,.32,p):lerp(.35,1,ease(.3,.85,p));if(ca>0){const cw=Math.round(13*Q),o0=Math.floor(D.bg*1.2*Q/cw),sh=((D.bg*1.2*Q%cw)+cw)%cw;for(let i=-1;i<W/cw+2;i++){const o=o0+i,x=i*cw-sh,h=(10+((o*37%11)+11)%11*2.6)*ca*Q;R_(mix('#1d1544','#6d5f92',l),x,hor-h,cw-1,h+1);R_(mix('#33276a','#9486b6',l),x,hor-h,2,h+1);for(let j=0;j<8;j++)if(((o*5+j*3)%4+4)%4<2&&(3+(j>>1)*5)*Q<h)R_(j%3?'#ffd98a':'#a9d8ee',x+(3+(j&1)*5)*Q,hor-h+(2+(j>>1)*5)*Q,1.5*Q,2*Q)}luz(W/2,hor,W*.7,'#ff9a5a',.16*n*ca,H*.12)}
  const b=Math.floor(D.pos/SL),fr=D.pos/SL-b;let dx=-D.seg[b].c*fr,of=0;for(let i=0;i<=ND+1;i++){offA[i]=of;of+=dx;dx+=D.seg[b+i].c}
  const offz=z=>{const q=z/SL+fr,i=Math.min(ND,Math.floor(q));return lerp(offA[i],offA[i+1],Math.min(1,q-i))},cx=D.px*R*.8,sxz=(u,z)=>W/2+(u*R+offz(z)-cx)*KX*ZP/z/R,elev=z=>{const q=z/SL+fr,i=Math.min(ND,Math.max(0,Math.floor(q)));return lerp(D.seg[b+i].e,D.seg[b+i+1].e,Math.min(1,q-i))},eC=D.eC=elev(ZP),syz=z=>hor+HP*(1-(elev(z)-eC))*ZP/z,tap=z=>tapa[clamp(Math.floor(z/SL+fr),0,ND+1)];

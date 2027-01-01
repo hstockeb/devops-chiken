@@ -1,15 +1,15 @@
 /* Intro: telon, gags y titulo. Dura 12 s (8 compases del tema), se salta con un toque y despues espera. */
 'use strict';
 const TIT=12;let IN=null;
-function intro(){mode='intro';G.stage=-1;IN={t:0,on:0,ya:{}};for(const i of['hud','keys','bcar','say','card','make','par','mini','prac'])show(i,0);show('intro',1);$('emp').textContent='Empezar';$('emp').focus({preventScroll:true});Musica.pide('intro')}
+function intro(){mode='intro';G.stage=-1;IN={t:0,on:0,ya:{}};for(const i of['hud','keys','bcar','say','card','make','par','mini','prac'])show(i,0);show('intro',1);{const q=guardada();show('sigue',q);if(q)$('sigue').textContent='Seguir: '+['','la carga','la subida','el turno'][q.i]}$('emp').textContent='Empezar';$('emp').focus({preventScroll:true});Musica.pide('intro')}
 function tocaIntro(){if(mode!=='intro')return;audio();if(IN.on){home();return}
- IN.on=1;if(calm)IN.t=TIT+2;$('emp').textContent='Saltar';Musica.toca('intro')}
+ IN.on=1;show('sigue',0);if(calm)IN.t=TIT+2;$('emp').textContent='Saltar';Musica.toca('intro')}
 const bicho=(t,h)=>pieza('in'+t+h,()=>{const d=DEF[t],w=d.w*d.k,q=d.h*d.k,s=h/q;return hornear(Math.ceil((w+20)*s)+2,Math.ceil((q+12)*s)+2,s,10+1/s,12,g=>d.d(g,w,q))});
 const corre=(t,x,y,h,der)=>{const c=bicho(t+(Math.floor(T*9)&1)+(der?'d':''),h);X.fillStyle='rgba(16,8,40,.4)';X.fillRect(Math.round(x-c.width*.4),Math.round(y-1),Math.round(c.width*.8),3);pon(c,x-c.width/2,y-c.height+1)};
 function upIntro(dt){if(!IN.on)return;IN.t+=dt;const t=IN.t,ev=(k,a,f)=>{if(t>=a&&!IN.ya[k]){IN.ya[k]=1;if(t<a+.3)f()}};
  ev('res',3.6,()=>{beep(700,.4,'square',.07,110);trauma=.5});ev('caja',5,()=>{beep(140,.2,'square',.09,60);trauma=.4});ev('perro',5.4,()=>{beep(520,.07,'square',.06,300);beep(520,.09,'square',.06,280,.13)});
  ev('gal',7.6,()=>[0,.12,.24,.42,.54,.66].forEach(d=>beep(240,.05,'triangle',.12,160,d)));ev('boc',9.7,()=>{beep(392,.12,'square',.07);beep(392,.26,'square',.07,392,.17)});ev('fre',10.9,()=>beep(900,.3,'sawtooth',.03,500));
- for(let i=0;i<20;i++)ev('l'+i,TIT+i*.06+.3,()=>i%2||beep(500+i*40,.05,'square',.04));ev('tit',TIT,()=>{trauma=.6;$('emp').textContent='Jugar'});if(t>=TIT&&$('emp').textContent!=='Jugar')$('emp').textContent='Jugar';if(t>=TIT&&$('prac').hidden)show('prac',1)}
+ for(let i=0;i<20;i++)ev('l'+i,TIT+i*.06+.3,()=>i%2||beep(500+i*40,.05,'square',.04));ev('tit',TIT,()=>{trauma=.6;$('emp').textContent='Jugar'});if(t>=TIT&&$('emp').textContent!=='Jugar')$('emp').textContent='Jugar';if(t>=TIT&&$('prac').hidden){show('prac',1);show('sigue',guardada())}}
 function letrero(s,cx,y,t0,cols,z=2){const t=IN.t,a=z*7.5,x0=Math.round(cx-(s.length*a)/2)+7;X.font=z*8+'px "Press Start 2P",monospace';X.textAlign='center';
  for(const cap of[0,1])[...s].forEach((c,i)=>{const e=(t-t0-i*.06)/.55;if(e<0||c===' ')return;const b=e<1?e*e:1,re=e>=1&&e<1.6?Math.sin((e-1)/.6*Math.PI)*7:0,on=e>2&&!calm?Math.round(Math.sin(T*3-i*.5)*1.6):0,x=x0+i*a+1,yy=Math.round(lerp(-30,y,b)-re+on);
   if(!cap){X.fillStyle='#1a1030';for(let p=-2;p<3;p++)for(let q=-2;q<6;q+=1)X.fillText(c,x+p,yy+q)}else{const f=cols[i%cols.length];X.fillStyle=dark(f,.35);X.fillText(c,x,yy+2);X.fillStyle=f;X.fillText(c,x,yy)}})}

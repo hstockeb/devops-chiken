@@ -1,0 +1,1 @@
+{"name":"devops-chiken","private":true,"description":"Solo para las pruebas: el juego no necesita instalar nada.","scripts":{"start":"http-server -c-1 .","test":"playwright test"},"devDependencies":{"@playwright/test":"1.63.0","http-server":"^14.1.1"}}

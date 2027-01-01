@@ -1,7 +1,7 @@
 /* Musica original, escrita nota por nota. Cada tema se sintetiza una vez a 32 kHz (como el chip de audio de SNES) y queda en loop.
    Notacion de melodia: nota.duracion en semicorcheas, "-" es silencio, "|" separa compases de 16. */
 'use strict';
-const VOL=.75;
+const VOL=.75,VER=((document.currentScript||{}).src||'').match(/\?v=\d+|$/)[0];
 const Musica=(()=>{
 const N={c:0,'c#':1,d:2,'d#':3,e:4,f:5,'f#':6,g:7,'g#':8,a:9,'a#':10,b:11};
 const midi=s=>{const m=/^([a-g]#?)(\d)$/.exec(s);return N[m[1]]+12*(+m[2]+1)},hz=m=>440*2**((m-69)/12);
@@ -72,7 +72,7 @@ let ctx,vol,act=null,quiere=null;const lista=new Map();
 /* cada tema viene ya grabado en musica/ (mismo sintetizador): armarlo en el telefono tardaba varios segundos en silencio. Si el archivo no llega, se sintetiza aqui.
    El archivo trae .2 s de mas a cada lado y se repite por dentro, asi el relleno del mp3 no corta el loop */
 const MAR=.2,crudos=new Map(),dura=id=>TEMAS[id].ac.split(' ').length*240/TEMAS[id].bpm;
-const baja=id=>{let p=crudos.get(id);if(!p){p=fetch('musica/'+id+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});crudos.set(id,p);p.catch(()=>crudos.delete(id))}return p};
+const baja=id=>{let p=crudos.get(id);if(!p){p=fetch('musica/'+id+'.mp3'+VER).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});crudos.set(id,p);p.catch(()=>crudos.delete(id))}return p};
 const archivo=async id=>{const d=(await baja(id)).slice(0),b=await new Promise((s,n)=>{const p=ctx.decodeAudioData(d,s,n);p&&p.catch&&p.catch(n)});if(!TEMAS[id].una)b.vuelta=[MAR,MAR+dura(id)];return b};
 const pide=id=>{if(!ctx)return baja(id).catch(()=>{});let p=lista.get(id);if(p)lista.delete(id);else p=archivo(id).catch(()=>sintetiza(id)).catch(e=>{console.warn('musica',e);return null});lista.set(id,p);if(lista.size>4)lista.delete(lista.keys().next().value);return p};
 return{TEMAS,notas,acorde,sintetiza,pide,archivo,dura,
