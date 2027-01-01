@@ -4,7 +4,7 @@
 const GPU=(()=>{
 const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
-/* fila: 0=(U inicial, paso, distancia absoluta, niebla)  1=(tipo antes, tipo despues, borde, marcas)  2=(ancho de luz, fuerza) */
+/* fila: 0=(U inicial, paso, distancia absoluta, niebla)  1=(tipo antes, tipo despues, borde, marcas)  2=(ancho de luz, fuerza, lado del atajo) */
 const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 uniform sampler2D fila,lut;uniform vec4 t;uniform float pX;out vec4 o;
@@ -16,7 +16,8 @@ void main(){int x=int(gl_FragCoord.x),y=int(t.y)-1-int(gl_FragCoord.y);
  float by=B[(y&3)*4+(x&3)]/16.,U=a.x+a.y*float(x),V=a.z,u=U/1100.,au=abs(u);
  int k=int(by*24.-12.>=b.z?b.y:b.x),fg=int(b.w),c;bool fin=(fg&1)!=0,lomo=(fg&2)!=0,paso=(fg&4)!=0;
  int v4=fl(V/400.)&1,v3=fl(V/300.)&1,v2=fl(V/200.)&1,q=azar(fl(U/60.),fl(V/60.));bool gap=mod(V,1200.)<640.;
- if(k==6&&au<1.12){int r=fin?q&127:99;c=au>1.?14+v2:((au>.24&&au<.4)||(au>.62&&au<.74))?34:r<5?31:r<9?34:32+((fl(U/330.)&1)^v4);}
+ float us=u*d.z;if(us>1.&&us<1.7)c=us<1.04||us>1.66?13:(us>1.2&&us<1.28)||(us>1.44&&us<1.52)?34:32+((fl(U/330.)&1)^v4);
+ else if(k==6&&au<1.12){int r=fin?q&127:99;c=au>1.?14+v2:((au>.24&&au<.4)||(au>.62&&au<.74))?34:r<5?31:r<9?34:32+((fl(U/330.)&1)^v4);}
  else if(au<1.){if(lomo)c=(fl((U+V*.6)/170.)&1)!=0?4:23;else if(paso&&(fl(U/150.)&1)!=0)c=3;else if(au<.018&&gap)c=4;else if(au>.915&&au<.945)c=3;
   else{c=(k==2||k==3||k==5?21:k==4?24:0)+((fl(U/366.)&1)^v4);if(fin){int r=q&127;if(r<3)c=2;else if(k==4&&r>125)c=23;}}}
  else if(au<1.12)c=k==0||k==2||k==5?5+v2:12+v2;

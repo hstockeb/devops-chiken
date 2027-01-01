@@ -5,7 +5,7 @@ test('los dos suelos coinciden', async ({ page: p }) => {
   const d = await p.evaluate(() => {
     if (!GPU.hay()) return null;
     window.requestAnimationFrame = () => 0; const o = [];
-    for (const [e, fs] of [[0, [.02, .2, .5, .9]], [2, [.05, .2, .45, .6, .9]]]) {
+    for (const [e, fs] of [[0, [.02, .2, .51, .73, .9]], [2, [.05, .225, .45, .6, .84, .95]]]) {
       go(e); $('btns').firstChild.click(); size(); S.cd = 0;
       for (const f of fs) {
         S.pos = S.n * SL * f; const q = ['c', 'g'].map(k => { motorS = k; drDrive(S); return X.getImageData(0, 0, W, H).data });

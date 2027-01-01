@@ -2,11 +2,11 @@
 'use strict';
 const $=id=>document.getElementById(id),cv=$('c'),X=cv.getContext('2d');
 let W=200,H=380,PX=2;const key={l:0,r:0,a:0};
-let vuelve=0,G={yo:{n:'',who:0,hair:0,hc:1,body:1,skin:1,coat:0,ojo:0,rop:0,ext:0},dif:1,con:0,nc:['','','',''],sueldo:1500000,usd:0,dolar:3000,vid:4,ganadas:0,stage:-1,min:375,box:0,tot:0,lost:0,hits:0,mon:0,cafe:0,mejor:0,rojos:0};
+let vuelve=0,G={yo:{n:'',who:0,hair:0,hc:1,body:1,skin:1,coat:0,ojo:0,rop:0,ext:0},dif:1,con:0,nc:['','','',''],sueldo:1500000,usd:0,dolar:3000,vid:4,ganadas:0,stage:-1,min:375,box:0,tot:0,lost:0,hits:0,mon:0,cafe:0,mejor:0,rojos:0,alc:0,mj:{}};
 try{const s=JSON.parse(localStorage.getItem('turno-obs3')),v=s?0:JSON.parse(localStorage.getItem('turno-obs2'));if(s&&s.yo){Object.assign(G,s,{yo:{...G.yo,...s.yo}});vuelve=1}
  /* partidas de antes, con dos personajes: queda el elegido, sin el nombre que proponia el juego */
  else if(v&&v.looks){const y=v.looks[v.sel]||v.looks[0];Object.assign(G,{yo:{...G.yo,...y,n:['Beto','Toño'].includes(y.n)?'':y.n||'',who:y.who|0},sueldo:v.sueldo,usd:v.usd,dolar:v.dolar,mejor:v.mejor||0})}}catch(e){}
-const save=()=>{try{localStorage.setItem('turno-obs3',JSON.stringify({yo:G.yo,dif:G.dif,con:G.con,nc:G.nc,sueldo:G.sueldo,usd:G.usd,dolar:G.dolar,mejor:G.mejor}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('turno-obs3',JSON.stringify({yo:G.yo,dif:G.dif,con:G.con,nc:G.nc,sueldo:G.sueldo,usd:G.usd,dolar:G.dolar,mejor:G.mejor,alc:G.alc,mj:G.mj}))}catch(e){}};
 const me=()=>G.yo,nom=()=>(G.yo.n||'').trim(),eq=()=>EQUIPO[G.con],nomC=()=>eq()?(G.nc[G.con]||'').trim():'',sal=()=>G.usd?G.dolar:G.sueldo,
 /* dificultad elegida: esp separa los obstaculos, vel la velocidad, t el plazo, cur la fuerza de las curvas, toq el ancho de los choques. El sueldo suma encima; en dolares es 2, imposible a proposito */
 niv=()=>[{esp:2.1,vel:.76,t:1.5,cur:.5,toq:.78,v:8,b:-.7},{esp:1.55,vel:.86,t:1.3,cur:.72,toq:.88,v:6,b:-.4},{esp:1.18,vel:.97,t:1.05,cur:.85,toq:.94,v:5,b:0}][G.usd?2:G.dif],
@@ -71,7 +71,7 @@ function drFin(){const r=$('card').firstElementChild.getBoundingClientRect(),sid
 
 /* ---------- flujo ---------- */
 const ST=[
- {t:'¡Vas atrasado!',p:'Son las 6:15 y entras a la oficina a las 6:30. Frena en las rojas y en los lomos de toro, y derrapa en las curvas para ganar turbo.',b:'Manejar',mk:()=>drive(false),up:upDrive,dr:drDrive,ka:'Frenar',mu:'noche'},
+ {t:'¡Vas atrasado!',p:'Son las 6:15 y entras a la oficina a las 6:30. Frena en las rojas y en los lomos de toro, y derrapa en las curvas para ganar turbo. Esquivar y derrapar seguido multiplica las monedas.',b:'Manejar',mk:()=>drive(false),up:upDrive,dr:drDrive,ka:'Frenar',mu:'noche'},
  {t:'A cargar con frío',p:'Sube la mayor cantidad de cajas. Arrástralas a la camioneta y tócalas para girarlas. Si te da frío, toca el fuego.',b:'Cargar',mk:carga,up:upCarga,dr:drCarga,ka:null,mu:'carga'},
  {t:'A subir el cerro',p:'Valle, embalse, cuesta y un último tramo de tierra con cabras y camionetas. Llega antes de las 8:45. Cada choque bota una caja, y si el sol encandila, baja la visera.',b:'Subir',mk:()=>drive(true),up:upDrive,dr:drDrive,ka:null,mu:'ciudad'}];
 let viO=-1,obT='',sayT=0,ck=null,MP=null;
@@ -79,23 +79,32 @@ function hud(o,p,al){$('hora').classList.toggle('al',!!al);if(o!==obT)$('obj').i
 function say(s){$('say').textContent=s;$('say').hidden=false;sayT=2.2}
 const show=(id,v)=>{$(id).hidden=!v};
 function card(t,p,nm,rows,tro,btns){$('ct').textContent=t;$('cp').textContent=p;$('nm').textContent=nm;$('cd').innerHTML=rows.map(r=>`<dt class="${r[2]||''}">${r[0]}</dt><dd class="${r[2]||''}">${r[1]}</dd>`).join('');show('cd',rows.length);show('tro',tro.length);$('tro').innerHTML=tro.map(r=>`<li class="${r[1]?'si':''}"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M2 0h6v1h2v3H9v1H7v1H6v2h2v2H2V8h2V6H3V5H1V4H0V1h2z"/></svg>${r[0]}</li>`).join('');
- $('btns').replaceChildren(...btns.map(b=>{const e=document.createElement('button');e.className=b[2]||'go';e.textContent=b[0];e.onclick=()=>{audio();beep(520,.08);b[1]()};return e}));show('card',1);$('btns').firstChild.focus({preventScroll:true})}
+ $('btns').replaceChildren(...btns.map(b=>{const e=document.createElement('button');e.className=b[2]||'go';e.innerHTML=b[0];e.onclick=()=>{audio();beep(520,.08);b[1]()};return e}));show('card',1);$('btns').firstChild.focus({preventScroll:true})}
 /* la subida en curso queda guardada al empezar cada etapa: si se cierra la pagina, el titulo ofrece seguir */
 const PART='turno-partida',CAMPOS=['dif','con','usd','dolar','sueldo','min','box','tot','lost','hits','mon','cafe','vid','ganadas','rojos','oficina','falta','extra','sol','mini'];
 function guarda(i){try{if(i<1)return localStorage.removeItem(PART);localStorage.setItem(PART,JSON.stringify({i,g:Object.fromEntries(CAMPOS.map(k=>[k,G[k]]))}))}catch(e){}}
 function guardada(){try{const q=JSON.parse(localStorage.getItem(PART));return q&&q.i>0&&q.i<4&&q.g&&typeof q.g.min==='number'?q:null}catch(e){return null}}
 function sigue(){const q=guardada();if(!q)return;Object.assign(G,q.g);if(G.vid<1)G.vid=vidas();form();go(q.i)}
+/* ---------- taller ---------- */
+/* las monedas de cada subida van tambien a una alcancia, que no se pierde, y ahi se compran mejoras */
+const MEJ={mot:['Motor','Más velocidad','<path d="M4 9h3l2-3h6v3h3v3h2v5h-2v2H9l-3-3H4z"/>'],neu:['Neumáticos','Mejor agarre en curvas y tierra','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.500"/>'],par:['Parachoques','Aguanta un choque por nivel en cada pista','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],ima:['Imán','Atrae monedas desde más lejos','<path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/>']},PRE=[30,70,120];
+const mej=k=>clamp((G.mj||{})[k]|0,0,3);
+function ahorra(n){if(n>0){G.alc=(G.alc|0)+n;save()}}
+function taller(){const g=$('tl');$('tm').textContent=G.alc|0;g.replaceChildren(...Object.entries(MEJ).map(([k,m])=>{const n=mej(k),p=PRE[n],b=document.createElement('button');b.innerHTML=`<em><svg viewBox="0 0 24 24" aria-hidden="true">${m[2]}</svg></em><span><b>${m[0]}</b><small>${m[1]}</small><i class="niv">${[0,1,2].map(i=>`<s class="${i<n?'si':''}"></s>`).join('')}</i></span><strong class="${n>2?'fin':''}">${n>2?'Listo':p}</strong>`;b.disabled=n>2||(G.alc|0)<p;b.setAttribute('aria-label',`${m[0]}, nivel ${n} de 3. ${n>2?'Completo':'Cuesta '+p+' monedas'}`);
+  b.onclick=()=>{audio();if(n>2||G.alc<p)return;G.alc-=p;G.mj={...G.mj,[k]:n+1};save();[523,784,1047].forEach((f,i)=>beep(f,.1,'square',.06,f,i*.07));taller()};return b}));show('taller',1)}
+$('tx').onclick=()=>{audio();beep(300,.08);show('taller',0);for(const e of document.querySelectorAll('.alc'))e.textContent=G.alc|0;$('btns').firstChild&&$('btns').firstChild.focus({preventScroll:true})};
+const bTal=()=>[`Taller · <span class="alc">${G.alc|0}</span>`,taller,'alt tal'];
 function clearKeys(){key.l=key.r=key.a=0;for(const b of['kl','kr','ka'])$(b).classList.remove('on','hot')}
 function go(i){clearKeys();motor(0);G.stage=i;show('make',0);show('par',0);show('intro',0);show('mini',0);show('keys',0);show('bcar',0);show('say',0);show('hud',0);guarda(i);if(i>2)return turno();ck={min:G.min,box:G.box,lost:G.lost,hits:G.hits,mon:G.mon,cafe:G.cafe,vid:G.vid,ganadas:G.ganadas,rojos:G.rojos};S=null;MP={t:0};mode='card';const s=ST[i];Musica.toca(s.mu);Musica.pide(s.mu).then(()=>Musica.pide(['carga','ciudad','campo'][i]));
- card(s.t,s.p,'Música: '+(i===2?'Circuito ciudad, Camino de caballos y Cumbre al amanecer':Musica.TEMAS[s.mu].n)+(i!==1?'. Forma de las calles: © OpenStreetMap contributors':''),[],[],[[s.b,()=>{S=s.mk();show('card',0);mode='play';show('hud',1);show('keys',i!==1);show('bcar',i===1);if(i===1)cuenta(S);show('ka',!!s.ka);$('ka').textContent=s.ka||''}]])}
+ card(s.t,s.p,'Música: '+(i===2?'Circuito ciudad, Camino de caballos y Cumbre al amanecer':Musica.TEMAS[s.mu].n)+(i!==1?'. Forma de las calles: © OpenStreetMap contributors':''),[],[],[[s.b,()=>{S=s.mk();show('card',0);mode='play';show('hud',1);show('keys',i!==1);show('bcar',i===1);if(i===1)cuenta(S);show('ka',!!s.ka);$('ka').textContent=s.ka||''}],...(i!==1?[bTal()]:[])])}
 function next(){go(G.stage+1)}
-function fin(){mode='fin';guarda(0);Musica.toca('llegada');const late=Math.max(0,Math.round(G.min-525)),s=sal(),fa=G.falta||0,ex=G.extra||0,df=s*Math.min(.3,fa*.04),de=s*ex*.05,dl=s*Math.min(.36,G.lost*.06),dt=s*Math.min(.2,late*.005),bm=s*.002*G.mon,es=estre(),be=s*es*.01,tot=s-dl-dt+bm-df+de+be,rec=!G.usd&&tot>G.mejor&&G.mejor>0;if(!G.usd)G.mejor=Math.max(G.mejor,tot);save();
+function fin(){mode='fin';guarda(0);ahorra(G.mon);Musica.toca('llegada');const late=Math.max(0,Math.round(G.min-525)),s=sal(),fa=G.falta||0,ex=G.extra||0,df=s*Math.min(.3,fa*.04),de=s*ex*.05,dl=s*Math.min(.36,G.lost*.06),dt=s*Math.min(.2,late*.005),bm=s*.002*G.mon,es=estre(),be=s*es*.01,tot=s-dl-dt+bm-df+de+be,rec=!G.usd&&tot>G.mejor&&G.mejor>0;if(!G.usd)G.mejor=Math.max(G.mejor,tot);save();
  const rows=[['Querías ganar',money(s)]];if(G.lost)rows.push([`Cajas perdidas: ${G.lost}`,'−'+money(dl)]);if(fa)rows.push([`Cajas que no subieron: ${fa}`,'−'+money(df)]);if(ex)rows.push([`Cajas extra: ${ex}`,'+'+money(de)]);if(late)rows.push([`Atraso: ${late} min`,'−'+money(dt)]);rows.push([`Monedas: ${G.mon}`,'+'+money(bm)]);if(es)rows.push([`Estrellas del turno: ${es}`,'+'+money(be)]);rows.push(['Te pagaron',money(tot),'tot']);
  const tr=[['Carga completa',!G.lost&&!fa],['Ni un rasguño',!G.hits],['A la hora',!late],['Visera rápida',!!G.sol],['Sin multas',!G.rojos],['Turno completo',hechos()===5&&JUEGOS.every(([k])=>G.mini[k]>0)]],n=tr.filter(x=>x[1]).length;
- card(n===6?'¡Subida perfecta!':nom()?`¡${nom()} llegó al observatorio!`:'¡Llegaste al observatorio!',rec?'¡Nuevo récord de sueldo!':n===6?'Los seis trofeos. Mañana a las 6:15 de nuevo.':'Mañana a las 6:15 hay revancha.',nomC()?'Subiste con '+nomC():'',rows,tr,[['Otra subida',()=>{fresh();go(0)}],['Cambiar personaje',()=>{fresh();home()},'alt']])}
+ card(n===6?'¡Subida perfecta!':nom()?`¡${nom()} llegó al observatorio!`:'¡Llegaste al observatorio!',rec?'¡Nuevo récord de sueldo!':n===6?'Los seis trofeos. Mañana a las 6:15 de nuevo.':'Mañana a las 6:15 hay revancha.',nomC()?'Subiste con '+nomC():'',rows,tr,[['Otra subida',()=>{fresh();go(0)}],bTal(),['Cambiar personaje',()=>{fresh();home()},'alt']])}
 /* sin vidas: se puede repetir la etapa con las vidas completas */
-function muere(p,tt='Sin vidas'){mode='muerto';Musica.ritmo(1);clearKeys();motor(0);show('keys',0);show('bcar',0);show('say',0);$('ka').hidden=true;[440,370,311,220].forEach((f,i)=>beep(f,.22,'square',.07,f*.94,i*.2));const i=G.stage;
- card(tt,p,'',[],[],[['Repetir etapa',()=>{Object.assign(G,ck,{vid:vidas()});go(i)}],...(G.dif&&!G.usd?[['Repetir más fácil',()=>{G.dif--;save();Object.assign(G,ck,{vid:vidas()});go(i)},'alt']]:[]),['Cambiar personaje o sueldo',()=>{fresh();home()},'alt']])}
+function muere(p,tt='Sin vidas'){mode='muerto';{const q=Math.max(0,G.mon-(ck?ck.mon:0));ahorra(q);if(q)p+=` Guardaste ${q} monedas para el taller.`}Musica.ritmo(1);clearKeys();motor(0);show('keys',0);show('bcar',0);show('say',0);$('ka').hidden=true;[440,370,311,220].forEach((f,i)=>beep(f,.22,'square',.07,f*.94,i*.2));const i=G.stage;
+ card(tt,p,'',[],[],[['Repetir etapa',()=>{Object.assign(G,ck,{vid:vidas()});go(i)}],bTal(),...(G.dif&&!G.usd?[['Repetir más fácil',()=>{G.dif--;save();Object.assign(G,ck,{vid:vidas()});go(i)},'alt']]:[]),['Cambiar personaje o sueldo',()=>{fresh();home()},'alt']])}
 const fresh=()=>Object.assign(G,{vid:vidas(),ganadas:0,rojos:0,oficina:0,min:375,box:0,tot:0,lost:0,hits:0,falta:0,extra:0,mon:0,cafe:0,mini:null,sol:false});
 function home(){mode='create';enP=vuelve?PARTES.length-1:0;vuelve=1;G.stage=-1;for(const i of['hud','keys','bcar','say','card','par','intro','mini'])show(i,0);show('make',1);Musica.toca('crear');Musica.pide('crear').then(()=>Musica.pide('noche'));form()}
 $('emp').onclick=()=>tocaIntro();$('sigue').onclick=()=>{audio();beep(520,.08);show('intro',0);sigue()};$('prac').onclick=()=>{audio();beep(520,.08);fresh();turno(2)};$('mx').onclick=()=>{audio();beep(300,.08);lista()};

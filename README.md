@@ -4,6 +4,8 @@ Juego de pixel art de 16 bits, en español, para teléfono y computador.
 
 Creas tu personaje, eliges la dificultad, eliges con quién subir al turno, sales atrasado a las 6:15 y tienes hasta las 6:30 para llegar a la oficina, resuelves cómo meter la mayor cantidad de cajas en la camioneta y subes por ciudad, campo y montaña mientras amanece.
 
+En la pista corres contra el fantasma de tu mejor pasada, esquivar y derrapar seguido multiplica las monedas, hay atajos con rocas y un taller donde las monedas compran mejoras que no se pierden.
+
 Todos los nombres de calles, barrios y lugares son inventados.
 
 ## Correrlo
