@@ -1,4 +1,4 @@
-/* Minijuegos del turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y encontrar baño. */
+/* Minijuegos del turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y subir al baño (bano.js). */
 'use strict';
 let M = null,
   Pr = 0; /* Pr: practicar desde el inicio, sin sueldo */
@@ -638,277 +638,6 @@ const jBodega = {
 };
 
 /* ---- 5. un baño libre ---- */
-const jBano = {
-  n: 'Un baño disponible',
-  p: 'La luz verde dice libre. Toca esa puerta y corre antes de que te la ganen.',
-  t: [75, 65, 55],
-  lz: 1,
-  ic: '#4aa55a',
-  ini(m) {
-    m.ok = 0;
-    m.meta = 3;
-    m.rival = 0;
-    this.ronda(m);
-  },
-  ronda(m) {
-    m.pu = Array.from({ length: 6 }, (_, i) => ({ e: 'oc', t: rnd(9, 3.5), i }));
-    m.pu[Math.floor(rnd(6))].e = 'as';
-    m.x = 0.08;
-    m.pi = 0;
-    m.dest = -1;
-    m.rut = [];
-    m.nx = 1.4;
-    m.ent = 0;
-    m.wk = 0;
-    m.f = 1;
-    m.rival = 0;
-  },
-  /* dos pisos y una escalera al medio */
-  px: i => [0.17, 0.42, 0.83][i % 3],
-  toca(m, x, y) {
-    if (m.ent || m.fin) return;
-    const [X0, Y0, w, h] = m.z;
-    let b = -1,
-      bd = 1e9;
-    for (let i = 0; i < 6; i++) {
-      const dx = x - (X0 + w * this.px(i)),
-        dy = y - (Y0 + h * (i < 3 ? 0.97 : 0.46) - h * 0.17),
-        d = Math.hypot(dx, dy);
-      if (d < bd) {
-        bd = d;
-        b = i;
-      }
-    }
-    if (bd > h * 0.27) return;
-    const p = m.pu[b];
-    if (p.e === 'as') {
-      m.av = ['En aseo', b, 1];
-      beep(240, 0.1);
-      return;
-    }
-    m.dest = b;
-    const pi = b < 3 ? 0 : 1;
-    m.rut =
-      pi === m.pi && m.y === undefined
-        ? [[this.px(b), pi]]
-        : [
-            [0.625, m.pi],
-            [0.625, pi],
-            [this.px(b), pi],
-          ];
-    beep(480, 0.06);
-  },
-  up(m, dt) {
-    const V = [0.56, 0.5, 0.47][m.d],
-      lib = [4.6, 3.7, 2.8][m.d];
-    if (m.av && (m.av[2] -= dt) <= 0) m.av = 0;
-    m.nx -= dt;
-    for (const p of m.pu) {
-      if (p.e === 'as') continue;
-      p.t -= dt;
-      if (p.e === 'oc' && p.t <= 0) {
-        if (m.pu.some(q => q.e === 'li' || q.e === 'av')) {
-          p.t = rnd(1.8, 0.8);
-        } else {
-          p.e = 'av';
-          p.t = 1.2;
-          beep(1400, 0.5, 'sawtooth', 0.018, 300);
-        }
-      } else if (p.e === 'av' && p.t <= 0) {
-        p.e = 'li';
-        p.t = lib;
-        beep(880, 0.08, 'square', 0.05, 1100);
-      } else if (p.e === 'li' && p.t <= 0) {
-        p.e = 'oc';
-        p.t = rnd(9, 5);
-        m.rival = 0;
-        beep(260, 0.12, 'square', 0.05, 200);
-        m.av = ['¡Ocupado!', p.i, 1];
-      }
-      if (p.e === 'li' && p.t < 1.3 && !m.rival) m.rival = { i: p.i, q: mez([0, 1, 2, 3].filter(k => k !== G.con))[0] };
-    }
-    if (m.ent) {
-      m.ent -= dt;
-      if (m.ent <= 0) {
-        m.ok++;
-        m.pts = m.ok;
-        if (m.ok >= m.meta) m.t = 0;
-        else this.ronda(m);
-      }
-      return;
-    }
-    let d = V * dt;
-    while (d > 0 && m.rut.length) {
-      const [tx, tp] = m.rut[0];
-      if (tp !== m.pi) {
-        m.y = (m.y || 0) + d * 1.25;
-        m.wk += d * 26;
-        if (m.y >= 1) {
-          m.pi = tp;
-          m.y = undefined;
-          m.rut.shift();
-        }
-        d = 0;
-        break;
-      }
-      const q = tx - m.x;
-      if (q) m.f = Math.sign(q);
-      if (Math.abs(q) <= d) {
-        m.x = tx;
-        d -= Math.abs(q);
-        m.rut.shift();
-      } else {
-        m.x += Math.sign(q) * d;
-        m.wk += d * 40;
-        d = 0;
-      }
-    }
-    if (m.dest >= 0 && !m.rut.length) {
-      const p = m.pu[m.dest];
-      if (p.e === 'li') {
-        m.ent = 1.3;
-        m.ale = 1.3;
-        p.e = 'yo';
-        m.rival = 0;
-        bien();
-        beep(1200, 0.7, 'sawtooth', 0.03, 200, 0.5);
-      } else if (p.e !== 'av') {
-        m.dest = -1;
-        m.pena = 0.7;
-        m.t -= 2;
-        m.av = ['¡Ocupado!', p.i, 1.2];
-        mal();
-      }
-    }
-  },
-  dr(m) {
-    const [x, y, w, h] = m.z,
-      u = m.u,
-      fh = h * 0.5,
-      al = fh * 0.66,
-      pw = al * 0.5,
-      s = Math.round(((al * 0.82) / 125) * 50) / 50;
-    const o = pieza('ban' + W + 'x' + H, () => {
-      const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      const g = c.getContext('2d'),
-        R2 = (f, a, b, d, e) => {
-          g.fillStyle = f;
-          g.fillRect(Math.round(a), Math.round(b), Math.round(d), Math.round(e));
-        };
-      R2('#120c2c', x - 6 * u, y - 6 * u, w + 12 * u, h + 12 * u);
-      for (const p of [0, 1]) {
-        const b = y + h - p * fh * 1.02,
-          t = b - fh + (p ? 0 : 4 * u);
-        R2('#5f8f9a', x, t, w, fh);
-        R2('#6fa3ac', x, t, w, fh * 0.5);
-        const z = Math.round(11 * u);
-        for (let i = 0; i < w / z; i++)
-          for (let j = 0; j < (fh * 0.5) / z; j++) {
-            R2((i + j) % 2 ? '#bcdcdc' : '#a5cbce', x + i * z, t + fh * 0.46 + j * z, Math.min(z - u, x + w - x - i * z), z - u);
-          }
-        R2('#3a2f63', x, b - fh * 0.06, w, fh * 0.06);
-        R2('#8a7fc0', x, b - fh * 0.06, w, 2 * u);
-        R2('#2c2350', x, t, w, 4 * u);
-      }
-      const ex = x + w * 0.625,
-        eb = y + h - fh * 0.03;
-      for (const q of [-1, 1]) R2('#c9833f', ex + q * 13 * u - 2 * u, eb - fh * 1.02, 4 * u, fh * 1.02);
-      for (let i = 1; i < 14; i++) R2('#e9ab62', ex - 13 * u, eb - (i * fh * 1.02) / 14, 26 * u, 3 * u);
-      return c;
-    });
-    X.drawImage(o, 0, 0);
-    const suelo = p => y + h - p * fh * 1.02 - fh * 0.03;
-    for (const p of m.pu) {
-      const cx = x + w * this.px(p.i),
-        b = suelo(p.i < 3 ? 0 : 1) - fh * 0.03,
-        ab = p.e === 'li' || (p.e === 'yo' && m.ent > 1),
-        d = pieza('pta' + ab + al.toFixed(0), () =>
-          hornear(
-            Math.ceil(pw * 1.5),
-            Math.ceil(al * 1.2),
-            al / 100,
-            (pw * 0.75 * 100) / al,
-            112,
-            q =>
-              esculpe(
-                q,
-                [
-                  Gr(0, '#7a5a48', [Bx(0, 49, -4, 27, 50, 2)], { id: 1 }),
-                  Gr(0, ab ? '#fff0c0' : '#2a1f4a', [Bx(0, 46, -3, 22, 46, 2)], { id: 2, luz: ab ? 1 : 0 }),
-                  ab
-                    ? Gr(FR(-22, 46, 0, 0, -1.15, 0), '#c98a52', [Bx(21, 0, 0, 21, 46, 1.5)], { id: 3 })
-                    : Gr(
-                        0,
-                        (a, e, z) =>
-                          Math.abs(a) < 15 &&
-                          ((e > 54 && e < 82) || (e > 12 && e < 44)) &&
-                          !(Math.abs(a) < 12.5 && ((e > 57 && e < 79) || (e > 15 && e < 41)))
-                            ? '#8a5432'
-                            : '#c98a52',
-                        [Bx(0, 46, 0, 21, 46, 1.8)],
-                        { id: 3 },
-                      ),
-                  ...(ab ? [] : [Gr(0, '#ffd35a', [El(15, 46, 3, 2.5, 2.5, 2.5)], { id: 4, g: 1 })]),
-                ],
-                0,
-                { pit: 0.08 },
-              ),
-            '#1a1030',
-            2,
-          ),
-        );
-      pon(d, cx - pw * 0.75, b - al * 1.12);
-      const lu = p.e === 'li' ? '#5fe07a' : p.e === 'av' ? (Math.floor(T * 8) % 2 ? '#ffd35a' : '#6a5a30') : p.e === 'as' ? '#ffb03a' : '#ff4a4a',
-        ly = b - al * 1.14;
-      R_('#1a1030', cx - 19 * u, ly - 8 * u, 38 * u, 14 * u);
-      R_('#33285f', cx - 18 * u, ly - 7 * u, 36 * u, 12 * u);
-      disco(lu, cx - 10 * u, ly - u, 4 * u);
-      rot('WC', cx + 7 * u, ly + 3 * u, '#fff', Math.max(1, Math.round(u * 0.8)));
-      if (p.e === 'li') halo(cx - 10 * u, ly - u, 14 * u, '#5fe07a', 0.4);
-      if (p.e === 'as') {
-        const q = al * 0.2;
-        for (let i = 0; i < 5; i++)
-          R_(i % 2 ? '#fff6ee' : '#ff8a3a', cx - (q * 0.12 + q * 0.1 * i) * 1.3, b - q * 1.5 + q * 0.3 * i, (q * 0.24 + q * 0.2 * i) * 1.3, q * 0.3);
-        R_('#c9602a', cx - q * 0.8, b, q * 1.6, 3 * u);
-      }
-      if (p.e === 'av') rot('¡Shhh!', cx, b - al * 0.5, '#8fd8ff', Math.max(1, Math.round(u)));
-      if (p.e === 'li') {
-        const f = p.t / [4.6, 3.7, 2.8][m.d];
-        R_('#1a1030', cx - pw * 0.5, b + 3 * u, pw, 5 * u);
-        R_(f > 0.4 ? '#5fe07a' : '#ffc93d', cx - pw * 0.5 + u, b + 4 * u, (pw - 2 * u) * f, 3 * u);
-      }
-      if (m.av && m.av[1] === p.i) rot(m.av[0], clamp(cx, x + 40 * u, x + w - 40 * u), b - al * 0.55, '#ffb0b8', Math.max(1, Math.round(u)));
-    }
-    const g = m.rival;
-    if (g) {
-      const p = m.pu[g.i],
-        f = clamp(1 - p.t / 1.3),
-        cx = x + w * this.px(g.i),
-        de = g.i % 3 === 2 ? 1 : -1;
-      gente(lerp(cx + de * w * 0.34, cx, f), suelo(g.i < 3 ? 0 : 1) + fh * 0.02, s, EQUIPO[g.q], { face: -de, mv: 1, walk: T * 15, noShadow: 1 });
-    }
-    if (!m.ent || m.ent > 1) {
-      const yy = suelo(m.pi) + (m.y ? (m.rut[0][1] > m.pi ? -1 : 1) * m.y * fh * 1.02 : 0) + fh * 0.02,
-        mv = m.rut.length ? 1 : 0,
-        ap = m.t < m.tm * 0.3;
-      gente(x + w * m.x, yy, s, me(), {
-        face: m.f,
-        mv,
-        walk: m.wk,
-        up: m.y ? 1 : 0,
-        hug: !mv ? 1 : 0,
-        eyes: ap ? 'sq' : 0,
-        mouth: ap ? 'grr' : 0,
-        noShadow: 1,
-      });
-    } else if (Math.floor(T * 6) % 2)
-      rot('¡AHHH!', x + w * this.px(m.dest), suelo(m.dest < 3 ? 0 : 1) - al * 0.6, '#ffe08a', Math.max(1, Math.round(u)));
-  },
-  txt: m => `${m.ok} de ${m.meta}`,
-  est: m => Math.min(3, m.ok),
-};
 const JUEGOS = [
   ['tickets', jTickets],
   ['sla', jSla],
@@ -1008,6 +737,7 @@ function abre(k, j) {
         'Empezar',
         () => {
           $('mg').replaceChildren();
+          medMini(m);
           m.ini = 1;
           j.ini(m);
           beep(660, 0.1);
@@ -1078,11 +808,15 @@ function medMini(m) {
         : [30 * u, t + 40 * u, W - 60 * u, H - t - 110 * u]
       : m.j === jBodega
         ? [14 * u, t + (a ? 0 : 20 * u), W - 28 * u - (a ? 130 * u : 0), H - t - (a ? 16 : 110) * u]
-        : (() => {
-            const w = Math.min(W - 24 * u, (H - t - 20 * u) * 1.5),
-              h = Math.min(H - t - 40 * u, w * 1.25);
-            return [(W - w) / 2, t + (H - t - h) / 2, w, h];
-          })();
+        : m.j === jBano
+          ? a
+            ? [172 * u, 76 * u, W - 308 * u, H - 82 * u]
+            : [8 * u, t, W - 16 * u, H - t - 172 * u]
+          : (() => {
+              const w = Math.min(W - 24 * u, (H - t - 20 * u) * 1.5),
+                h = Math.min(H - t - 40 * u, w * 1.25);
+              return [(W - w) / 2, t + (H - t - h) / 2, w, h];
+            })();
 }
 function tocaMini(e) {
   const m = M;

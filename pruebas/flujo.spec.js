@@ -171,18 +171,7 @@ test('partida completa', async ({ page: p, context: c }) => {
       await p.tap('#mg .alt');
       ok('deshacer', await ev(() => M.E[M.E.length - 1].length === 0));
     }
-    if (i === 5) {
-      const q = await ev(() => {
-        const k = M.pu.find(q => q.e === 'oc' && q.i > 2);
-        k.e = 'li';
-        k.t = 9;
-        const [x, y, w, h] = M.z;
-        return [(x + w * M.j.px(k.i)) / M.u, (y + h * 0.3) / M.u];
-      });
-      await T(...q);
-      await p.waitForTimeout(5200);
-      ok('llega al baño', await ev(() => M.ok === 1));
-    }
+    if (i === 5) ok('abre el baño con sus mandos', await ev(() => M.j === jBano && !!document.querySelector('.cruz') && M.p.f === 0));
     if (i === 1) {
       await ev(() => {
         M.pts = 30;

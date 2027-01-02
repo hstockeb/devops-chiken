@@ -26,7 +26,8 @@ npx http-server .
 | `creador.js` | Creador de personaje y elección de compañero |
 | `mapa.js` | Mapa de etapas con relieve |
 | `carga.js` | Rompecabezas para cargar la camioneta |
-| `mini.js` | Los cinco minijuegos del turno |
+| `mini.js` | Lista de tareas y cuatro minijuegos del turno |
+| `bano.js` | Minijuego del baño: pantalla de plataformas con escaleras, rollos y el señor del aseo |
 | `intro.js` | Telón, gags y título |
 | `trazado.js` | Curvas, pendientes y densidad de casas de las dos rutas, a otra escala |
 | `gpu.js` | El suelo de la pista, con sus luces y charcos, dibujado en la tarjeta gráfica (WebGL2) |
@@ -50,7 +51,7 @@ npx playwright install chromium
 npm test
 ```
 
-Al llegar hay cinco tareas de turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y encontrar un baño libre. También se pueden practicar desde el título.
+Al llegar hay cinco tareas de turno: clasificar tickets, cerrarlos antes del SLA, seguir fibras, ordenar la bodega y subir hasta el baño del último piso. También se pueden practicar desde el título.
 
 ## Datos de las rutas
 
